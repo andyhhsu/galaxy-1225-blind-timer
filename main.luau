@@ -68,6 +68,8 @@ type App = {
     shakeMag: number,
     burstWave: number,
     lastCornerTapTime: number,
+    lastTickSec: number,
+    soundCounter: number,
 
     -- Cached shaped texts (scripted_text)
     lastClockStr: string,
@@ -127,6 +129,17 @@ local function toleranceOf(self: App): number
         return cfg.tolerance.value
     end
     return 0.05
+end
+
+-- Fires a sound cue via ViewModel data binding so Web Audio plays frame-accurately
+-- 1 = charge start, 2 = 1s/2s watch tick, 3 = 3s stealth vanish, 5 = grand prize fanfare, 6 = gift chime
+local function emitSound(self: App, cue: number)
+    local cfg = self.config
+    if cfg ~= nil and cfg.soundCue ~= nil and cfg.soundSeq ~= nil then
+        self.soundCounter += 1
+        cfg.soundCue.value = cue
+        cfg.soundSeq.value = self.soundCounter
+    end
 end
 
 local function buildUnitCircle(): Path
@@ -546,6 +559,7 @@ local function triggerResult(self: App, stoppedAt: number)
     local maxDiag = math.sqrt(self.size.x * self.size.x + self.size.y * self.size.y) * 0.65
 
     if self.isGrandPrize then
+        emitSound(self, 5)
         self.flashAlpha = 0.85
         self.shakeTime = 0.44
         self.shakeMag = 11
@@ -554,6 +568,7 @@ local function triggerResult(self: App, stoppedAt: number)
         spawnRing(self, maxDiag * 0.58, 0.62, 128, 110, 255, 4)
         spawnBurst(self, cx, cy, 150, 560, true)
     else
+        emitSound(self, 6)
         self.flashAlpha = 0.25
         self.shakeTime = 0.14
         self.shakeMag = 4
@@ -565,6 +580,7 @@ end
 local function startChallenge(self: App)
     self.phase = 'charging'
     self.runTime = 0
+    self.lastTickSec = 0
     self.stoppedTime = 0
     self.deltaTime = 0
     self.isGrandPrize = false
@@ -573,6 +589,7 @@ local function startChallenge(self: App)
     self.particles = {}
     self.rings = {}
     self.textDirty = true
+    emitSound(self, 1)
 
     local cx = self.size.x / 2
     local cy = self.size.y * (if self.size.y > self.size.x then 0.44 else 0.48)
@@ -661,6 +678,13 @@ function advance(self: App, seconds: number): boolean
         self.runTime += dt
         self.orbChargePulse = math.min(1, self.runTime / math.max(0.5, hideAt))
 
+        -- Emit crisp chronograph crystal ticks at 1.00s and 2.00s during visible charge
+        local wholeSec = math.floor(self.runTime)
+        if wholeSec > self.lastTickSec and wholeSec < hideAt then
+            self.lastTickSec = wholeSec
+            emitSound(self, 2)
+        end
+
         if rand(self) < 0.6 and #self.particles < MAX_PARTICLES then
             local cx = self.size.x / 2
             local cy = self.size.y * (if self.size.y > self.size.x then 0.44 else 0.48)
@@ -688,6 +712,7 @@ function advance(self: App, seconds: number): boolean
             self.phase = 'stealth'
             self.flashAlpha = 0.32
             self.textDirty = true
+            emitSound(self, 3)
             local maxR = math.min(self.size.x, self.size.y) * 0.58
             spawnRing(self, maxR, 0.78, 148, 114, 255, 4.5)
             spawnRing(self, maxR * 0.75, 0.60, 255, 214, 132, 3.0)
@@ -1352,6 +1377,8 @@ return function(context: Context): Layout<App>
         shakeMag = 0,
         burstWave = 0,
         lastCornerTapTime = -10,
+        lastTickSec = 0,
+        soundCounter = 0,
         lastClockStr = '',
         clockText = nil,
         clockGlowText = nil,

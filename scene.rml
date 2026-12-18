@@ -26,10 +26,14 @@
         <ViewModelPropertyNumber name="targetSeconds" id="0:52"/>
         <ViewModelPropertyNumber name="hideAtSeconds" id="0:53"/>
         <ViewModelPropertyNumber name="tolerance" id="0:54"/>
+        <ViewModelPropertyNumber name="soundCue" id="0:55"/>
+        <ViewModelPropertyNumber name="soundSeq" id="0:56"/>
         <ViewModelInstance exports="true" name="Instance" id="0:51">
             <ViewModelInstanceNumber propertyValue="12.25" viewModelPropertyId="0:52"/>
             <ViewModelInstanceNumber propertyValue="3.0" viewModelPropertyId="0:53"/>
             <ViewModelInstanceNumber propertyValue="0.05" viewModelPropertyId="0:54"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:55"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:56"/>
         </ViewModelInstance>
     </ViewModel>
 
