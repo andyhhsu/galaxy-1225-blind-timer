@@ -1,0 +1,47 @@
+<Rive version="1" kind="fragment">
+    <!-- Galaxy 聖誕盲測挑戰 (12.25 秒極限反應盲測)
+         ViewModel `CampaignConfig` binds targetSeconds (12.25), hideAtSeconds (3.0),
+         and tolerance (0.05) into Luau, paired with scripted_text and embedded LINE@ QR ImageAsset. -->
+    <Artboard defaultStateMachineId="0:7" viewModelId="0:40" clip="true" width="1080" height="720" styleId="0:5" name="Main" id="0:2">
+        <Fill name="Background">
+            <SolidColor colorValue="FF04050D" name="Color"/>
+        </Fill>
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+        <LayoutComponent width="1080" height="720" styleId="0:11" name="Root Layout" id="0:10">
+            <LayoutComponentStyle layoutWidthScaleType="1" layoutHeightScaleType="1" widthUnitsValue="3" heightUnitsValue="3" name="Layout Style" id="0:11"/>
+            <ScriptedLayout scriptAssetId="0:80" name="GalaxyBlindTimer" id="0:12">
+                <ScriptInputViewModelProperty dataBindPathIds="0:40-0:45" name="config" id="0:13"/>
+            </ScriptedLayout>
+        </LayoutComponent>
+        <StateMachine name="State Machine 1" id="0:7">
+            <StateMachineLayer name="Layer 1" id="0:8">
+                <AnyState x="200" y="-120"/>
+                <ExitState x="400" y="-120"/>
+                <EntryState/>
+            </StateMachineLayer>
+        </StateMachine>
+    </Artboard>
+
+    <ViewModel defaultInstanceId="0:51" name="CampaignConfig" id="0:50">
+        <ViewModelPropertyNumber name="targetSeconds" id="0:52"/>
+        <ViewModelPropertyNumber name="hideAtSeconds" id="0:53"/>
+        <ViewModelPropertyNumber name="tolerance" id="0:54"/>
+        <ViewModelInstance exports="true" name="Instance" id="0:51">
+            <ViewModelInstanceNumber propertyValue="12.25" viewModelPropertyId="0:52"/>
+            <ViewModelInstanceNumber propertyValue="3.0" viewModelPropertyId="0:53"/>
+            <ViewModelInstanceNumber propertyValue="0.05" viewModelPropertyId="0:54"/>
+        </ViewModelInstance>
+    </ViewModel>
+
+    <ViewModel defaultInstanceId="0:41" name="Root" id="0:40">
+        <ViewModelPropertyViewModel viewModelReferenceId="0:50" name="config" id="0:45"/>
+        <ViewModelInstance exports="true" name="Instance" id="0:41">
+            <ViewModelInstanceViewModel propertyValue="0:51" viewModelPropertyId="0:45"/>
+        </ViewModelInstance>
+    </ViewModel>
+
+    <ScriptAsset file="main.luau" name="main" id="0:80"/>
+    <FontAsset file="Outfit-VF.ttf" name="Outfit" id="0:90"/>
+    <FontAsset file="NotoSansTC-VF.ttf" name="NotoSansTC" id="0:91"/>
+    <ImageAsset file="line_qr.png" name="LineQR" id="0:92"/>
+</Rive>
