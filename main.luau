@@ -129,7 +129,7 @@ local function nearToleranceOf(self: App): number
     if cfg ~= nil and cfg.tolerance ~= nil then
         return cfg.tolerance.value
     end
-    return 0.50
+    return 0.05
 end
 
 -- Fires a sound & stats cue via ViewModel data binding:
@@ -503,7 +503,7 @@ local function rebuildStaticTexts(self: App)
         elseif self.prizeTier == 2 then
             self.resultBadgeText = makeShapedText(
                 cjkB,
-                string.format('誤差 ±%.1f 秒內 · 超神手感', nearTol),
+                string.format('誤差 ±%.2f 秒內 · 超神手感', nearTol),
                 badgeSz,
                 Paint.with({ color = Color.rgba(116, 236, 255, 255) })
             )
@@ -864,10 +864,10 @@ function draw(self: App, renderer: Renderer)
     local btnH = if isPortrait then math.clamp(h * 0.072, 48, 56) else (62 * scale)
     local btnW = if isPortrait then math.min(w - 28, 360) else math.min(w - 48 * scale, 400 * scale)
     local btnY = h - btnH - (if isPortrait then 16 else 30 * scale)
-    -- On mobile portrait, reserve 74px right above CTA button for the full-width 3-zone stats strip!
-    local statsReserveH = if isPortrait then 78 else 0
-    local cardH = if isPortrait then math.clamp(h * 0.195, 126, 152) else (188 * scale)
-    local cardY = btnY - statsReserveH - cardH - (if isPortrait then 10 else 20 * scale)
+    -- On mobile portrait, stats strip ONLY appears in 'result' phase with generous breathing room!
+    local statsReserveH = if isPortrait and self.phase == 'result' then 92 else 0
+    local cardH = if isPortrait then math.clamp(h * 0.185, 118, 144) else (188 * scale)
+    local cardY = btnY - statsReserveH - cardH - (if isPortrait then 14 else 20 * scale)
 
     local orbTopBound = topTitleY + (if isPortrait then 34 else 48 * scale)
     local orbBottomBound = if self.phase == 'result'

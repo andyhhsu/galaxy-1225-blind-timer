@@ -31,7 +31,7 @@
         <ViewModelInstance exports="true" name="Instance" id="0:51">
             <ViewModelInstanceNumber propertyValue="12.25" viewModelPropertyId="0:52"/>
             <ViewModelInstanceNumber propertyValue="3.0" viewModelPropertyId="0:53"/>
-            <ViewModelInstanceNumber propertyValue="0.50" viewModelPropertyId="0:54"/>
+            <ViewModelInstanceNumber propertyValue="0.05" viewModelPropertyId="0:54"/>
             <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:55"/>
             <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:56"/>
         </ViewModelInstance>
@@ -46,6 +46,6 @@
 
     <ScriptAsset file="main.luau" name="main" id="0:80"/>
     <FontAsset file="Outfit-VF.ttf" name="Outfit" id="0:90"/>
-    <FontAsset file="NotoSansTC-VF.ttf" name="NotoSansTC" id="0:91"/>
+    <FontAsset file="NotoSansTC-Subset.ttf" name="NotoSansTC" id="0:91"/>
     <ImageAsset file="line_qr.png" name="LineQR" id="0:92"/>
 </Rive>

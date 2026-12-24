@@ -7,6 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#04050D" />
   <title>Galaxy 聖誕盲測挑戰 · 三星旗艦體驗館－微風南山</title>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preload" href="./galaxy_1225_blind_timer.riv" as="fetch" crossorigin />
   <style>
     * {
       box-sizing: border-box;
@@ -126,8 +128,8 @@
     }
 
     /* Live 3-Zone Distribution Stats Widget
-       Desktop: sleek bottom-left glass card
-       Mobile portrait: compact full-width 3-column horizontal bar cleanly ABOVE the CTA button (ZERO overlap!) */
+       Hidden during idle/charging/stealth gameplay for a super clean, spacious screen;
+       smoothly slides in ONLY when the player completes a round! */
     #stats-widget {
       position: fixed;
       left: 16px;
@@ -136,12 +138,21 @@
       width: 240px;
       border-radius: 16px;
       border: 1px solid rgba(255, 222, 146, 0.26);
-      background: rgba(10, 12, 30, 0.72);
+      background: rgba(10, 12, 30, 0.74);
       backdrop-filter: blur(12px);
       color: #eef3ff;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
       overflow: hidden;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #stats-widget.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
     }
 
     #stats-widget.bump {
@@ -294,7 +305,7 @@
       background: linear-gradient(90deg, #a78bfa, #6c5ce7);
     }
 
-    /* Mobile Portrait Dedicated Zero-Overlap Horizontal Strip */
+    /* Mobile Portrait Dedicated Zero-Overlap Horizontal Strip (Reveals ONLY on Result!) */
     @media (max-width: 767px) and (orientation: portrait) {
       #fs-btn {
         display: none;
@@ -302,17 +313,17 @@
       #stats-widget {
         left: 14px;
         right: 14px;
-        bottom: calc(clamp(48px, 7.2dvh, 56px) + 24px);
+        bottom: calc(clamp(48px, 7.2dvh, 56px) + 28px);
         width: auto;
         border-radius: 14px;
-        pointer-events: none;
+        pointer-events: none !important;
       }
       #stats-widget.collapsed {
         width: auto;
       }
       #stats-toggle {
-        padding: 5px 12px 4px;
-        font-size: 11px;
+        padding: 4px 10px 3px;
+        font-size: 10.5px;
         pointer-events: none;
       }
       .toggle-chevron {
@@ -322,11 +333,11 @@
         display: grid !important;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
-        padding: 4px 8px 8px;
+        padding: 4px 8px 7px;
         border-top: 1px solid rgba(255, 255, 255, 0.07);
       }
       .zone-row {
-        padding: 3px 5px;
+        padding: 2px 5px;
         gap: 3px;
       }
       .zone-top {
@@ -335,10 +346,10 @@
         gap: 1px;
       }
       .zone-label {
-        font-size: 10.5px;
+        font-size: 10px;
       }
       .zone-nums {
-        font-size: 10px;
+        font-size: 9.5px;
       }
     }
 
@@ -383,7 +394,7 @@
       </div>
       <div class="zone-row" id="row-near">
         <div class="zone-top">
-          <span class="zone-label">誤差 ±0.5s <span class="you-tag">你</span></span>
+          <span class="zone-label">誤差 ±0.05s <span class="you-tag">你</span></span>
           <span class="zone-nums" id="num-near">0% (0)</span>
         </div>
         <div class="zone-track"><div class="zone-bar bar-near" id="bar-near"></div></div>
@@ -432,11 +443,11 @@
       // =====================================================================
       const COUNTER_BASE = 'https://countapi.mileshilliard.com/api/v1';
       const KEYS = {
-        exact: 'andyhhsu_galaxy1225_zone_exact',
-        near:  'andyhhsu_galaxy1225_zone_near05',
-        other: 'andyhhsu_galaxy1225_zone_other',
+        exact: 'andyhhsu_galaxy1225_zone_exact_v2',
+        near:  'andyhhsu_galaxy1225_zone_near005_v2',
+        other: 'andyhhsu_galaxy1225_zone_other_v2',
       };
-      const CACHE_KEY = 'galaxy_1225_zone_stats_v1';
+      const CACHE_KEY = 'galaxy_1225_zone_stats_v2';
 
       let counts = { exact: 0, near: 0, other: 0 };
       let activeTier = null;
@@ -495,8 +506,9 @@
       async function recordZoneResult(zone) {
         activeTier = zone;
         counts[zone] = (counts[zone] || 0) + 1;
-        // Expand stats panel cleanly so players see where they landed!
+        // Reveal stats bar smoothly ONLY upon round completion!
         statsWidget.classList.remove('collapsed');
+        statsWidget.classList.add('visible');
         renderStats(true);
 
         try {
@@ -735,9 +747,16 @@
       }
 
       function dispatchSoundCue(cue) {
-        if (cue === 5) recordZoneResult('exact');
-        else if (cue === 7) recordZoneResult('near');
-        else if (cue === 6) recordZoneResult('other');
+        if (cue === 1) {
+          // Hide stats widget immediately when starting a new round so gameplay stays clean & spacious!
+          statsWidget.classList.remove('visible');
+        } else if (cue === 5) {
+          recordZoneResult('exact');
+        } else if (cue === 7) {
+          recordZoneResult('near');
+        } else if (cue === 6) {
+          recordZoneResult('other');
+        }
 
         if (!soundEnabled) return;
         if (cue === 1) sfxChargeStart();
