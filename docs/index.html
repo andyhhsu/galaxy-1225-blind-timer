@@ -127,6 +127,271 @@
       border-color: rgba(255, 255, 255, 0.18);
     }
 
+    #rules-btn {
+      width: auto;
+      padding: 0 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #ffefc4;
+      border-color: rgba(255, 222, 146, 0.42);
+      background: rgba(16, 18, 44, 0.72);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    #rules-btn:hover {
+      background: rgba(34, 38, 86, 0.9);
+      border-color: rgba(255, 222, 146, 0.72);
+    }
+
+    /* Rules Modal Overlay */
+    #rules-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(4, 5, 16, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+
+    #rules-modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .rules-dialog {
+      width: 100%;
+      max-width: 440px;
+      max-height: 84dvh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 222, 146, 0.34);
+      background: linear-gradient(180deg, rgba(20, 22, 54, 0.96) 0%, rgba(10, 11, 28, 0.98) 100%);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.62), 0 0 32px rgba(124, 106, 255, 0.22);
+      color: #eef3ff;
+      overflow: hidden;
+      transform: translateY(12px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #rules-modal.open .rules-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .rules-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 13px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      flex-shrink: 0;
+    }
+
+    .rules-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rules-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #ffefc4;
+      letter-spacing: 0.03em;
+    }
+
+    .rules-sub {
+      font-size: 11.5px;
+      color: rgba(196, 210, 246, 0.78);
+    }
+
+    #rules-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(238, 243, 255, 0.88);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease;
+    }
+
+    #rules-close:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .rules-body {
+      padding: 15px 18px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 13px;
+      line-height: 1.62;
+    }
+
+    .rules-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .rules-meta-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .rules-meta-label {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffde92;
+      min-width: 56px;
+    }
+
+    .rules-meta-val {
+      color: #f4f6ff;
+      font-weight: 600;
+    }
+
+    .rules-sec-title {
+      margin: 0 0 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffde92;
+      letter-spacing: 0.04em;
+    }
+
+    .rules-steps {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: rgba(232, 238, 255, 0.92);
+    }
+
+    .rules-prizes {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .prize-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .prize-item.tier-1 {
+      background: linear-gradient(90deg, rgba(255, 212, 114, 0.16), rgba(248, 86, 136, 0.12));
+      border-color: rgba(255, 222, 146, 0.44);
+    }
+
+    .prize-item.tier-2 {
+      background: linear-gradient(90deg, rgba(96, 222, 255, 0.14), rgba(110, 126, 255, 0.10));
+      border-color: rgba(116, 224, 255, 0.34);
+    }
+
+    .prize-cond {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .prize-cond strong {
+      font-size: 13px;
+      color: #ffffff;
+    }
+
+    .prize-cond span {
+      font-size: 11px;
+      color: rgba(202, 216, 248, 0.78);
+    }
+
+    .prize-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffefc4;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .prize-item.tier-2 .prize-name {
+      color: #9beeff;
+    }
+
+    .prize-item.tier-3 .prize-name {
+      color: #e4eaff;
+    }
+
+    .rules-notes {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.8px;
+      color: rgba(196, 210, 244, 0.82);
+    }
+
+    .rules-notes strong {
+      color: #ffde92;
+      font-weight: 700;
+    }
+
+    .rules-footer {
+      padding: 11px 18px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    #rules-ok {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffefc2 0%, #f8c86e 55%, #e29d48 100%);
+      color: #161024;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+    }
+
     /* Live 3-Zone Distribution Stats Widget
        Hidden during idle/charging/stealth gameplay for a super clean, spacious screen;
        smoothly slides in ONLY when the player completes a round! */
@@ -410,8 +675,86 @@
   </aside>
 
   <div class="corner-controls">
+    <button id="rules-btn" class="ctrl-btn" type="button" title="查看詳細活動辦法" aria-label="活動辦法">活動辦法</button>
     <button id="sound-btn" class="ctrl-btn" type="button" title="開關音效" aria-label="開關音效">🔊</button>
     <button id="fs-btn" class="ctrl-btn" type="button" title="切換全螢幕顯示" aria-label="切換全螢幕">⛶</button>
+  </div>
+
+  <!-- Detailed Event Rules Modal -->
+  <div id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+    <div class="rules-dialog">
+      <div class="rules-header">
+        <div class="rules-title-wrap">
+          <h2 class="rules-title" id="rules-modal-title">Galaxy 聖誕盲測挑戰｜活動辦法</h2>
+          <span class="rules-sub">三星旗艦體驗館－微風南山 一日限定</span>
+        </div>
+        <button id="rules-close" type="button" aria-label="關閉活動辦法">✕</button>
+      </div>
+      <div class="rules-body">
+        <div class="rules-meta-grid">
+          <div class="rules-meta-row">
+            <span class="rules-meta-label">活動時間</span>
+            <span class="rules-meta-val">12/25（一日限定，依門市營業時間為準）</span>
+          </div>
+          <div class="rules-meta-row">
+            <span class="rules-meta-label">活動地點</span>
+            <span class="rules-meta-val">三星旗艦體驗館－微風南山（台北信義區）</span>
+          </div>
+          <div class="rules-meta-row">
+            <span class="rules-meta-label">參加資格</span>
+            <span class="rules-meta-val">免費參加，每人限兌換乙次</span>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="rules-sec-title">參加方式與玩法</h3>
+          <ol class="rules-steps">
+            <li>親臨微風南山門市，加入門市官方 LINE@。</li>
+            <li>從 LINE@ 選單點選本活動進入挑戰畫面。</li>
+            <li>由現場門市人員見證挑戰乙次：點擊下方按鈕開始，計時滿 3秒後數字將自動隱藏，憑直覺再次點擊按鈕停在 12.25秒，即可依該次成績現場兌換對應好禮。</li>
+          </ol>
+        </div>
+
+        <div>
+          <h3 class="rules-sec-title">活動獎項（數量有限，送完為止）</h3>
+          <div class="rules-prizes">
+            <div class="prize-item tier-1">
+              <div class="prize-cond">
+                <strong>剛好 12.25秒</strong>
+                <span>零誤差命中</span>
+              </div>
+              <div class="prize-name">20吋摺疊行李箱</div>
+            </div>
+            <div class="prize-item tier-2">
+              <div class="prize-cond">
+                <strong>誤差 ±0.05秒內</strong>
+                <span>12.20秒～12.30秒</span>
+              </div>
+              <div class="prize-name">質感筋膜槍</div>
+            </div>
+            <div class="prize-item tier-3">
+              <div class="prize-cond">
+                <strong>其他秒數</strong>
+                <span>完成挑戰即可獲得</span>
+              </div>
+              <div class="prize-name">精美體驗好禮</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="rules-sec-title">注意事項</h3>
+          <ul class="rules-notes">
+            <li><strong>線上試玩僅供練習，截圖恕無法領獎</strong>；須於 12/25 現場由門市人員見證當次挑戰結果方可兌換。</li>
+            <li>各獎項皆為限量提供，兌換完畢即止，恕不補發或更換現金。</li>
+            <li>門市保留本活動內容最終修改、變更及解釋之權利。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rules-footer">
+        <button id="rules-ok" type="button">我知道了，開始練習</button>
+      </div>
+    </div>
   </div>
 
   <script src="https://unpkg.com/@rive-app/webgl2@latest"></script>
@@ -422,6 +765,33 @@
       const errorBox = document.getElementById('error-box');
       const fsBtn = document.getElementById('fs-btn');
       const soundBtn = document.getElementById('sound-btn');
+      const rulesBtn = document.getElementById('rules-btn');
+      const rulesModal = document.getElementById('rules-modal');
+      const rulesClose = document.getElementById('rules-close');
+      const rulesOk = document.getElementById('rules-ok');
+
+      function openRules(e) {
+        if (e) e.stopPropagation();
+        rulesModal.classList.add('open');
+      }
+
+      function closeRules(e) {
+        if (e) e.stopPropagation();
+        rulesModal.classList.remove('open');
+      }
+
+      rulesBtn.addEventListener('click', openRules);
+      rulesClose.addEventListener('click', closeRules);
+      rulesOk.addEventListener('click', closeRules);
+      rulesModal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (e.target === rulesModal) closeRules();
+      });
+      rulesModal.addEventListener('pointerdown', (e) => e.stopPropagation());
+      rulesModal.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && rulesModal.classList.contains('open')) closeRules();
+      });
 
       const statsWidget = document.getElementById('stats-widget');
       const statsToggle = document.getElementById('stats-toggle');
