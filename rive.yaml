@@ -1,5 +1,8 @@
 name: galaxy_1225_blind_timer
 main: Main
+exclude:
+  - marketing/**
+  - docs/**
 logs:
   file: build/rive.log
   problems: build/problems.log

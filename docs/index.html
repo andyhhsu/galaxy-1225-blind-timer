@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#04050D" />
-  <title>Galaxy 聖誕盲測挑戰 · 12.25 秒極限反應</title>
+  <title>Galaxy 聖誕盲測挑戰 · 三星旗艦體驗館－微風南山</title>
   <style>
     * {
       box-sizing: border-box;
@@ -37,7 +37,7 @@
     #loader {
       position: fixed;
       inset: 0;
-      z-index: 20;
+      z-index: 30;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -90,24 +90,25 @@
       line-height: 1.5;
     }
 
+    /* Bottom-Right Controls */
     .corner-controls {
       position: fixed;
       right: 16px;
       bottom: 16px;
-      z-index: 10;
+      z-index: 15;
       display: flex;
       gap: 10px;
     }
 
     .ctrl-btn {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       border: 1px solid rgba(255, 222, 146, 0.28);
-      background: rgba(12, 14, 34, 0.56);
+      background: rgba(12, 14, 34, 0.58);
       backdrop-filter: blur(8px);
       color: rgba(255, 232, 178, 0.9);
-      font-size: 18px;
+      font-size: 17px;
       cursor: pointer;
       display: grid;
       place-items: center;
@@ -115,7 +116,7 @@
     }
 
     .ctrl-btn:hover {
-      background: rgba(24, 28, 64, 0.82);
+      background: rgba(24, 28, 64, 0.84);
       transform: scale(1.06);
     }
 
@@ -124,48 +125,181 @@
       border-color: rgba(255, 255, 255, 0.18);
     }
 
-    #counter-pill {
+    /* Bottom-Left Live 3-Zone Distribution Stats Widget */
+    #stats-widget {
       position: fixed;
       left: 16px;
       bottom: 16px;
-      z-index: 10;
-      height: 44px;
-      padding: 0 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 222, 146, 0.28);
-      background: rgba(12, 14, 34, 0.58);
-      backdrop-filter: blur(8px);
-      color: rgba(226, 234, 255, 0.9);
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      letter-spacing: 0.02em;
-      pointer-events: none;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      z-index: 15;
+      width: 244px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 222, 146, 0.26);
+      background: rgba(10, 12, 30, 0.68);
+      backdrop-filter: blur(12px);
+      color: #eef3ff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, width 0.2s ease;
     }
 
-    #counter-pill.bump {
-      transform: scale(1.06);
+    #stats-widget.bump {
       border-color: rgba(255, 222, 146, 0.78);
-      box-shadow: 0 0 22px rgba(255, 212, 122, 0.35);
+      box-shadow: 0 0 24px rgba(255, 212, 122, 0.32);
+    }
+
+    #stats-toggle {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .stats-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
 
     .live-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #ffde92;
-      box-shadow: 0 0 10px rgba(255, 222, 146, 0.9);
+      box-shadow: 0 0 9px rgba(255, 222, 146, 0.9);
       animation: livePulse 2s ease-in-out infinite;
+      flex-shrink: 0;
     }
 
-    #challenge-count {
+    #total-count {
       color: #ffde92;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
+    }
+
+    .toggle-chevron {
+      font-size: 11px;
+      color: rgba(210, 222, 248, 0.65);
+      transition: transform 0.2s ease;
+    }
+
+    #stats-widget.collapsed {
+      width: auto;
+    }
+
+    #stats-widget.collapsed #stats-body {
+      display: none;
+    }
+
+    #stats-widget.collapsed .toggle-chevron {
+      transform: rotate(180deg);
+    }
+
+    #stats-body {
+      padding: 0 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 9px;
+    }
+
+    .zone-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .zone-row.you {
+      background: rgba(255, 222, 146, 0.12);
+      border-color: rgba(255, 222, 146, 0.45);
+    }
+
+    .zone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      gap: 6px;
+    }
+
+    .zone-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      color: rgba(235, 240, 255, 0.92);
+    }
+
+    .you-tag {
+      display: none;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #ffde92;
+      color: #161024;
+      font-weight: 800;
+    }
+
+    .zone-row.you .you-tag {
+      display: inline-block;
+    }
+
+    .zone-nums {
+      font-variant-numeric: tabular-nums;
+      color: rgba(206, 218, 248, 0.85);
+      font-size: 11px;
+    }
+
+    .zone-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .zone-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-exact {
+      background: linear-gradient(90deg, #ffeaad, #ffb84d);
+    }
+
+    .bar-near {
+      background: linear-gradient(90deg, #6cf0ff, #509bff);
+    }
+
+    .bar-other {
+      background: linear-gradient(90deg, #a78bfa, #6c5ce7);
+    }
+
+    @media (max-width: 640px) {
+      #stats-widget {
+        left: 12px;
+        bottom: 12px;
+        width: 214px;
+      }
+      .corner-controls {
+        right: 12px;
+        bottom: 12px;
+      }
     }
 
     @keyframes livePulse {
@@ -188,12 +322,41 @@
 
   <canvas id="rive-canvas"></canvas>
 
-  <div id="counter-pill" aria-live="polite">
-    <span class="live-dot"></span>
-    <span>累計挑戰</span>
-    <span id="challenge-count">--</span>
-    <span>人次</span>
-  </div>
+  <!-- Live Global 3-Zone Distribution Stats -->
+  <aside id="stats-widget" aria-live="polite">
+    <button id="stats-toggle" type="button" title="展開或收合即時區間分布">
+      <span class="stats-head-left">
+        <span class="live-dot"></span>
+        <span>累計</span>
+        <span id="total-count">--</span>
+        <span>人次</span>
+      </span>
+      <span class="toggle-chevron">▾</span>
+    </button>
+    <div id="stats-body">
+      <div class="zone-row" id="row-exact">
+        <div class="zone-top">
+          <span class="zone-label">12.25 剛好 <span class="you-tag">你</span></span>
+          <span class="zone-nums" id="num-exact">0% (0)</span>
+        </div>
+        <div class="zone-track"><div class="zone-bar bar-exact" id="bar-exact"></div></div>
+      </div>
+      <div class="zone-row" id="row-near">
+        <div class="zone-top">
+          <span class="zone-label">誤差 ±0.5s <span class="you-tag">你</span></span>
+          <span class="zone-nums" id="num-near">0% (0)</span>
+        </div>
+        <div class="zone-track"><div class="zone-bar bar-near" id="bar-near"></div></div>
+      </div>
+      <div class="zone-row" id="row-other">
+        <div class="zone-top">
+          <span class="zone-label">其他區間 <span class="you-tag">你</span></span>
+          <span class="zone-nums" id="num-other">0% (0)</span>
+        </div>
+        <div class="zone-track"><div class="zone-bar bar-other" id="bar-other"></div></div>
+      </div>
+    </div>
+  </aside>
 
   <div class="corner-controls">
     <button id="sound-btn" class="ctrl-btn" type="button" title="開關音效" aria-label="開關音效">🔊</button>
@@ -208,70 +371,117 @@
       const errorBox = document.getElementById('error-box');
       const fsBtn = document.getElementById('fs-btn');
       const soundBtn = document.getElementById('sound-btn');
-      const counterPill = document.getElementById('counter-pill');
-      const challengeCountEl = document.getElementById('challenge-count');
+
+      const statsWidget = document.getElementById('stats-widget');
+      const statsToggle = document.getElementById('stats-toggle');
+      const totalCountEl = document.getElementById('total-count');
+      const zoneEls = {
+        exact: { row: document.getElementById('row-exact'), num: document.getElementById('num-exact'), bar: document.getElementById('bar-exact') },
+        near:  { row: document.getElementById('row-near'),  num: document.getElementById('num-near'),  bar: document.getElementById('bar-near')  },
+        other: { row: document.getElementById('row-other'), num: document.getElementById('num-other'), bar: document.getElementById('bar-other') },
+      };
+
+      // Collapse stats by default on narrow phones so the start button stays spacious; auto-expands on finish!
+      if (window.innerWidth <= 640) {
+        statsWidget.classList.add('collapsed');
+      }
+
+      statsToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        statsWidget.classList.toggle('collapsed');
+      });
 
       // =====================================================================
-      // Global Live Challenge Counter (Shared across all devices via CountAPI)
+      // Global 3-Zone Live Distribution Counter (Shared across all devices)
       // =====================================================================
-      const COUNTER_KEY = 'andyhhsu_galaxy_1225_breeze_challenges';
       const COUNTER_BASE = 'https://countapi.mileshilliard.com/api/v1';
-      const LOCAL_CACHE_KEY = 'galaxy_1225_local_count_v1';
-      let currentCount = Number(localStorage.getItem(LOCAL_CACHE_KEY) || 0) || 0;
+      const KEYS = {
+        exact: 'andyhhsu_galaxy1225_zone_exact',
+        near:  'andyhhsu_galaxy1225_zone_near05',
+        other: 'andyhhsu_galaxy1225_zone_other',
+      };
+      const CACHE_KEY = 'galaxy_1225_zone_stats_v1';
 
-      function renderCount(val, animate) {
-        if (typeof val === 'number' && Number.isFinite(val) && val >= 0) {
-          currentCount = val;
-          localStorage.setItem(LOCAL_CACHE_KEY, String(val));
-          challengeCountEl.textContent = val.toLocaleString('zh-TW');
-          if (animate) {
-            counterPill.classList.remove('bump');
-            void counterPill.offsetWidth;
-            counterPill.classList.add('bump');
-            setTimeout(() => counterPill.classList.remove('bump'), 520);
-          }
+      let counts = { exact: 0, near: 0, other: 0 };
+      let activeTier = null;
+
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+        if (typeof cached.exact === 'number') counts.exact = cached.exact;
+        if (typeof cached.near === 'number') counts.near = cached.near;
+        if (typeof cached.other === 'number') counts.other = cached.other;
+      } catch (_) {}
+
+      function renderStats(bump) {
+        const total = counts.exact + counts.near + counts.other;
+        totalCountEl.textContent = total.toLocaleString('zh-TW');
+        localStorage.setItem(CACHE_KEY, JSON.stringify(counts));
+
+        ['exact', 'near', 'other'].forEach((zone) => {
+          const val = counts[zone];
+          const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+          zoneEls[zone].num.textContent = `${pct}% (${val.toLocaleString('zh-TW')})`;
+          zoneEls[zone].bar.style.width = `${pct}%`;
+          zoneEls[zone].row.classList.toggle('you', activeTier === zone);
+        });
+
+        if (bump) {
+          statsWidget.classList.remove('bump');
+          void statsWidget.offsetWidth;
+          statsWidget.classList.add('bump');
+          setTimeout(() => statsWidget.classList.remove('bump'), 580);
         }
       }
 
-      async function fetchLiveCount() {
+      async function getSingleCount(key, fallback) {
         try {
-          const res = await fetch(`${COUNTER_BASE}/get/${COUNTER_KEY}`, { cache: 'no-store' });
-          if (res.status === 404) {
-            renderCount(Math.max(0, currentCount), false);
-            return;
-          }
-          if (!res.ok) return;
+          const res = await fetch(`${COUNTER_BASE}/get/${key}`, { cache: 'no-store' });
+          if (res.status === 404) return 0;
+          if (!res.ok) return fallback;
           const data = await res.json();
-          const serverVal = Number(data && data.value);
-          if (Number.isFinite(serverVal)) {
-            renderCount(serverVal, false);
-          }
+          const n = Number(data && data.value);
+          return Number.isFinite(n) ? n : fallback;
         } catch (_) {
-          renderCount(currentCount, false);
+          return fallback;
         }
       }
 
-      async function incrementLiveCount() {
-        // Optimistic immediate UI update so player feels instant feedback
-        renderCount(currentCount + 1, true);
+      async function fetchAllZones() {
+        const [e, n, o] = await Promise.all([
+          getSingleCount(KEYS.exact, counts.exact),
+          getSingleCount(KEYS.near, counts.near),
+          getSingleCount(KEYS.other, counts.other),
+        ]);
+        counts = { exact: e, near: n, other: o };
+        renderStats(false);
+      }
+
+      async function recordZoneResult(zone) {
+        activeTier = zone;
+        counts[zone] = (counts[zone] || 0) + 1;
+        // Expand stats panel cleanly so players see where they landed!
+        statsWidget.classList.remove('collapsed');
+        renderStats(true);
+
         try {
-          const res = await fetch(`${COUNTER_BASE}/hit/${COUNTER_KEY}`, { cache: 'no-store' });
-          if (!res.ok) return;
-          const data = await res.json();
-          const serverVal = Number(data && data.value);
-          if (Number.isFinite(serverVal)) {
-            renderCount(serverVal, false);
+          const res = await fetch(`${COUNTER_BASE}/hit/${KEYS[zone]}`, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            const n = Number(data && data.value);
+            if (Number.isFinite(n)) {
+              counts[zone] = n;
+              renderStats(false);
+            }
           }
-        } catch (_) {
-          // Keep optimistic local count when offline
-        }
+        } catch (_) {}
       }
 
-      fetchLiveCount();
-      setInterval(fetchLiveCount, 20000);
+      renderStats(false);
+      fetchAllZones();
+      setInterval(fetchAllZones, 20000);
 
       // =====================================================================
-      // Galaxy x Christmas Procedural Web Audio Sound Engine (Zero-latency)
+      // Galaxy x Christmas Procedural Web Audio Sound Engine
       // =====================================================================
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       let audioCtx = null;
@@ -280,16 +490,11 @@
 
       function ensureAudio() {
         if (!AudioCtx) return null;
-        if (!audioCtx) {
-          audioCtx = new AudioCtx();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         return audioCtx;
       }
 
-      // Unlock Web Audio on first user interaction (required for iOS Safari & Android Chrome)
       ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
         window.addEventListener(evt, () => {
           if (soundEnabled) ensureAudio();
@@ -348,9 +553,7 @@
         const sampleCount = Math.floor(ctx.sampleRate * duration);
         const buf = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
         const data = buf.getChannelData(0);
-        for (let i = 0; i < sampleCount; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
+        for (let i = 0; i < sampleCount; i++) data[i] = Math.random() * 2 - 1;
         const src = ctx.createBufferSource();
         src.buffer = buf;
 
@@ -372,37 +575,29 @@
         src.stop(startTime + duration + 0.03);
       }
 
-      // Cue 1: Start Challenge & 3-Second Cosmic Energy Orb Charge Swell
       function sfxChargeStart() {
         const ctx = ensureAudio();
         if (!ctx) return;
         stopChargeSwell();
         const now = ctx.currentTime;
+        playBellNote(ctx, 523.25, now, 0.55, 0.14, 2);
+        playBellNote(ctx, 783.99, now + 0.04, 0.65, 0.12, -3);
+        playBellNote(ctx, 1046.5, now + 0.09, 0.75, 0.10, 5);
 
-        // Crystalline ignition shimmer
-        playBellNote(ctx, 523.25, now, 0.55, 0.14, 2);       // C5
-        playBellNote(ctx, 783.99, now + 0.04, 0.65, 0.12, -3); // G5
-        playBellNote(ctx, 1046.5, now + 0.09, 0.75, 0.10, 5);  // C6
-
-        // Smooth 3-second rising cosmic synth pad
         [130.81, 196.0].forEach((baseFreq, idx) => {
           const osc = ctx.createOscillator();
           const filter = ctx.createBiquadFilter();
           const gain = ctx.createGain();
-
           osc.type = idx === 0 ? 'sawtooth' : 'triangle';
           osc.frequency.setValueAtTime(baseFreq, now);
           osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.15, now + 2.95);
-
           filter.type = 'lowpass';
           filter.frequency.setValueAtTime(260, now);
           filter.frequency.exponentialRampToValueAtTime(1600, now + 2.9);
-
           gain.gain.setValueAtTime(0.0001, now);
           gain.gain.linearRampToValueAtTime(idx === 0 ? 0.048 : 0.06, now + 0.35);
           gain.gain.linearRampToValueAtTime(idx === 0 ? 0.095 : 0.11, now + 2.85);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.05);
-
           osc.connect(filter);
           filter.connect(gain);
           gain.connect(ctx.destination);
@@ -412,26 +607,20 @@
         });
       }
 
-      // Cue 2: Precision Chronograph Crystal Tick (1.00s & 2.00s)
       function sfxChronographTick() {
         const ctx = ensureAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
-        playBellNote(ctx, 1318.5, now, 0.22, 0.14, 0); // E6 crisp chime tick
-        playBellNote(ctx, 2637.0, now, 0.09, 0.05, 0); // subtle high sparkle
+        playBellNote(ctx, 1318.5, now, 0.22, 0.14, 0);
+        playBellNote(ctx, 2637.0, now, 0.09, 0.05, 0);
       }
 
-      // Cue 3: 3.00s Stealth Vanish Whoosh (followed by pure silence for fair blind counting!)
       function sfxStealthVanish() {
         const ctx = ensureAudio();
         if (!ctx) return;
         stopChargeSwell();
         const now = ctx.currentTime;
-
-        // Space fade-out bandpass whoosh
         playFilteredNoiseBurst(ctx, now, 0.58, 2200, 140, 0.22, 1.8);
-
-        // Deep eclipse sub drop
         const sub = ctx.createOscillator();
         const subGain = ctx.createGain();
         sub.type = 'sine';
@@ -444,19 +633,14 @@
         subGain.connect(ctx.destination);
         sub.start(now);
         sub.stop(now + 0.56);
-
-        // Final vanishing harmonic ping
-        playBellNote(ctx, 1567.98, now, 0.35, 0.11, 4); // G6
+        playBellNote(ctx, 1567.98, now, 0.35, 0.11, 4);
       }
 
-      // Cue 5: GRAND PRIZE SUPERNOVA FANFARE (<= ±0.05s!)
       function sfxGrandPrizeFanfare() {
         const ctx = ensureAudio();
         if (!ctx) return;
         stopChargeSwell();
         const now = ctx.currentTime;
-
-        // 1. Sub-bass supernova impact boom
         const boom = ctx.createOscillator();
         const boomGain = ctx.createGain();
         boom.type = 'sine';
@@ -470,52 +654,61 @@
         boom.start(now);
         boom.stop(now + 0.78);
 
-        // 2. Sparkling Christmas Celesta Major-9th Triumph Arpeggio
-        const fanfareNotes = [
-          { f: 523.25, t: 0.00, d: 1.5, v: 0.16 }, // C5
-          { f: 659.25, t: 0.06, d: 1.4, v: 0.15 }, // E5
-          { f: 783.99, t: 0.12, d: 1.4, v: 0.15 }, // G5
-          { f: 987.77, t: 0.18, d: 1.5, v: 0.14 }, // B5
-          { f: 1174.66, t: 0.25, d: 1.6, v: 0.15 }, // D6
-          { f: 1567.98, t: 0.33, d: 1.7, v: 0.16 }, // G6
-          { f: 2093.00, t: 0.42, d: 2.0, v: 0.18 }, // C7
-        ];
-        for (const n of fanfareNotes) {
-          playBellNote(ctx, n.f, now + n.t, n.d, n.v, 5);
-        }
+        [
+          { f: 523.25, t: 0.00, d: 1.5, v: 0.16 },
+          { f: 659.25, t: 0.06, d: 1.4, v: 0.15 },
+          { f: 783.99, t: 0.12, d: 1.4, v: 0.15 },
+          { f: 987.77, t: 0.18, d: 1.5, v: 0.14 },
+          { f: 1174.66, t: 0.25, d: 1.6, v: 0.15 },
+          { f: 1567.98, t: 0.33, d: 1.7, v: 0.16 },
+          { f: 2093.00, t: 0.42, d: 2.0, v: 0.18 },
+        ].forEach((n) => playBellNote(ctx, n.f, now + n.t, n.d, n.v, 5));
 
-        // 3. 3-Wave Sparkling Firework Pops synced to visual supernova bursts
         [0.0, 0.24, 0.56].forEach((offset, idx) => {
           playFilteredNoiseBurst(ctx, now + offset, 0.38, 3200 - idx * 300, 620, 0.16, 1.1);
           playBellNote(ctx, 2349.3 + idx * 280, now + offset + 0.05, 0.55, 0.07, -6);
         });
       }
 
-      // Cue 6: Experience Gift Warm Festive Chime (> ±0.05s)
+      // Cue 7: ±0.5s Second Prize (筋膜槍) Bright Aurora Chime Fanfare
+      function sfxSecondPrizeFanfare() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        stopChargeSwell();
+        const now = ctx.currentTime;
+        playFilteredNoiseBurst(ctx, now, 0.22, 2600, 700, 0.13, 1.3);
+        [
+          { f: 587.33, t: 0.00, d: 1.2, v: 0.15 }, // D5
+          { f: 739.99, t: 0.07, d: 1.2, v: 0.14 }, // F#5
+          { f: 880.00, t: 0.14, d: 1.3, v: 0.15 }, // A5
+          { f: 1174.66, t: 0.22, d: 1.5, v: 0.16 }, // D6
+          { f: 1479.98, t: 0.30, d: 1.6, v: 0.14 }, // F#6
+        ].forEach((n) => playBellNote(ctx, n.f, now + n.t, n.d, n.v, 3));
+      }
+
       function sfxExperienceGiftChime() {
         const ctx = ensureAudio();
         if (!ctx) return;
         stopChargeSwell();
         const now = ctx.currentTime;
-
-        // Crisp lock click + warm encouraging Christmas chime chord (Fmaj7)
         playFilteredNoiseBurst(ctx, now, 0.07, 1800, 900, 0.12, 2.0);
-        playBellNote(ctx, 698.46, now + 0.02, 0.95, 0.13, 2);  // F5
-        playBellNote(ctx, 880.00, now + 0.09, 1.05, 0.13, -2); // A5
-        playBellNote(ctx, 1046.50, now + 0.16, 1.15, 0.14, 3); // C6
-        playBellNote(ctx, 1318.51, now + 0.24, 1.30, 0.11, -3); // E6
+        playBellNote(ctx, 698.46, now + 0.02, 0.95, 0.13, 2);
+        playBellNote(ctx, 880.00, now + 0.09, 1.05, 0.13, -2);
+        playBellNote(ctx, 1046.50, now + 0.16, 1.15, 0.14, 3);
+        playBellNote(ctx, 1318.51, now + 0.24, 1.30, 0.11, -3);
       }
 
       function dispatchSoundCue(cue) {
-        // Count every completed attempt (5 = grand prize, 6 = experience gift) globally
-        if (cue === 5 || cue === 6) {
-          incrementLiveCount();
-        }
+        if (cue === 5) recordZoneResult('exact');
+        else if (cue === 7) recordZoneResult('near');
+        else if (cue === 6) recordZoneResult('other');
+
         if (!soundEnabled) return;
         if (cue === 1) sfxChargeStart();
         else if (cue === 2) sfxChronographTick();
         else if (cue === 3) sfxStealthVanish();
         else if (cue === 5) sfxGrandPrizeFanfare();
+        else if (cue === 7) sfxSecondPrizeFanfare();
         else if (cue === 6) sfxExperienceGiftChime();
       }
 
@@ -533,7 +726,7 @@
       });
 
       // =====================================================================
-      // Rive WebGL2 Initialization + ViewModel Audio Cue Bridge
+      // Rive WebGL2 Initialization + ViewModel Bridge
       // =====================================================================
       function showError(msg) {
         errorBox.style.display = 'block';
@@ -557,11 +750,9 @@
           const cfgVm = typeof vmi.viewModel === 'function' ? vmi.viewModel('config') : null;
           soundSeqProp = (cfgVm && cfgVm.number('soundSeq')) || vmi.number('config/soundSeq');
           soundCueProp = (cfgVm && cfgVm.number('soundCue')) || vmi.number('config/soundCue');
-          if (soundSeqProp) {
-            lastSoundSeq = soundSeqProp.value || 0;
-          }
+          if (soundSeqProp) lastSoundSeq = soundSeqProp.value || 0;
         } catch (err) {
-          console.warn('Sound ViewModel bridge setup note:', err);
+          console.warn('ViewModel bridge note:', err);
         }
       }
 
@@ -577,9 +768,7 @@
       }
 
       function syncResize() {
-        if (r) {
-          r.resizeDrawingSurfaceToCanvas();
-        }
+        if (r) r.resizeDrawingSurfaceToCanvas();
       }
 
       r = new rive.Rive({

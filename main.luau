@@ -59,6 +59,7 @@ type App = {
     runTime: number,
     stoppedTime: number,
     deltaTime: number,
+    prizeTier: number, -- 1 = exact 12.25 (20吋摺疊行李箱), 2 = ±0.5s (筋膜槍), 3 = other (精美體驗好禮)
     isGrandPrize: boolean,
     resultAnimTime: number,
     stealthFade: number,
@@ -77,7 +78,7 @@ type App = {
     clockGlowText: Text?,
     clockSizePx: number,
     headerTitleText: Text?,
-    subPromptText: Text?,
+    storeNoteText: Text?,
     ctaButtonText: Text?,
     resultBadgeText: Text?,
     resultPrizeTitleText: Text?,
@@ -123,16 +124,17 @@ local function hideAtSecondsOf(self: App): number
     return 3.0
 end
 
-local function toleranceOf(self: App): number
+local function nearToleranceOf(self: App): number
     local cfg = self.config
     if cfg ~= nil and cfg.tolerance ~= nil then
         return cfg.tolerance.value
     end
-    return 0.05
+    return 0.50
 end
 
--- Fires a sound cue via ViewModel data binding so Web Audio plays frame-accurately
--- 1 = charge start, 2 = 1s/2s watch tick, 3 = 3s stealth vanish, 5 = grand prize fanfare, 6 = gift chime
+-- Fires a sound & stats cue via ViewModel data binding:
+-- 1 = charge start, 2 = 1s/2s watch tick, 3 = 3s stealth vanish,
+-- 5 = exact 12.25 grand prize, 7 = ±0.5s second prize, 6 = other gift
 local function emitSound(self: App, cue: number)
     local cfg = self.config
     if cfg ~= nil and cfg.soundCue ~= nil and cfg.soundSeq ~= nil then
@@ -421,8 +423,7 @@ local function rebuildStaticTexts(self: App)
     self.clockSizePx = math.floor(86 * scale)
 
     local target = targetSecondsOf(self)
-    local hideAt = hideAtSecondsOf(self)
-    local tol = toleranceOf(self)
+    local nearTol = nearToleranceOf(self)
 
     self.headerTitleText = makeShapedText(
         cjkXB,
@@ -430,110 +431,122 @@ local function rebuildStaticTexts(self: App)
         math.floor(38 * scale),
         Paint.with({ color = Color.rgba(252, 250, 255, 255) })
     )
+    self.storeNoteText = makeShapedText(
+        cjkM,
+        '三星旗艦體驗館－微風南山',
+        math.floor(13 * scale),
+        Paint.with({ color = Color.rgba(210, 220, 245, 165) })
+    )
     self.qrCaptionText = makeShapedText(
         cjkB,
-        '掃碼加 LINE@ 兌換',
+        'LINE@ 兌換',
         math.floor(12 * scale),
         Paint.with({ color = Color.rgba(24, 24, 42, 235) })
     )
 
     if self.phase == 'idle' then
-        self.subPromptText = makeShapedText(
-            cjkM,
-            string.format('充能 %.0f 秒後能量球隱形 · 憑感覺鎖定 %.2f 秒（誤差 ±%.2f 秒奪門市大獎）', hideAt, target, tol),
-            math.floor(16 * scale),
-            Paint.with({ color = Color.rgba(212, 224, 250, 232) })
-        )
         self.ctaButtonText = makeShapedText(
             cjkXB,
-            '點擊開始挑戰',
+            '點擊開始',
             math.floor(21 * scale),
             Paint.with({ color = Color.rgba(16, 11, 26, 255) })
         )
     elseif self.phase == 'charging' then
-        self.subPromptText = makeShapedText(
-            cjkB,
-            '能量球充能中！記住這個節奏，馬上進入隱形盲測',
-            math.floor(16.5 * scale),
-            Paint.with({ color = Color.rgba(255, 228, 160, 248) })
-        )
         self.ctaButtonText = makeShapedText(
             cjkB,
-            '能量充能中 · 準備盲測',
+            '充能中…',
             math.floor(19.5 * scale),
-            Paint.with({ color = Color.rgba(232, 240, 255, 225) })
+            Paint.with({ color = Color.rgba(232, 240, 255, 220) })
         )
     elseif self.phase == 'stealth' then
-        self.subPromptText = makeShapedText(
-            cjkB,
-            string.format('能量球已隱形！心中默數，感覺剛好 %.2f 秒就立刻點擊停止', target),
-            math.floor(16.5 * scale),
-            Paint.with({ color = Color.rgba(216, 228, 255, 240) })
-        )
         self.ctaButtonText = makeShapedText(
             cjkXB,
-            string.format('點擊鎖定 %.2f 秒', target),
-            math.floor(21.5 * scale),
+            string.format('鎖定 %.2f 秒', target),
+            math.floor(22 * scale),
             Paint.with({ color = Color.rgba(255, 250, 246, 255) })
         )
     elseif self.phase == 'result' then
         local signStr = if self.deltaTime >= 0 then '+' else '-'
         local absErr = math.abs(self.deltaTime)
-        if self.isGrandPrize then
+        if self.prizeTier == 1 then
             self.resultBadgeText = makeShapedText(
                 cjkB,
-                '奇蹟命中 · 門市聖誕大獎',
+                '12.25 奇蹟命中 · 限量大獎',
                 math.floor(15 * scale),
                 Paint.with({ color = Color.rgba(255, 224, 134, 255) })
             )
             self.resultPrizeTitleText = makeShapedText(
                 cjkXB,
-                '恭喜獲得門市聖誕大獎！',
-                math.floor(27 * scale),
+                '20吋摺疊行李箱',
+                math.floor(30 * scale),
                 Paint.with({ color = Color.rgba(255, 246, 214, 255) })
             )
             self.resultDeltaText = makeShapedText(
                 cjkB,
-                string.format('精準誤差 %s%.2f 秒（達成 ±%.2f 秒門檻）', signStr, absErr, tol),
+                '完美零誤差 0.00 秒！',
                 math.floor(16 * scale),
                 Paint.with({ color = Color.rgba(116, 250, 214, 255) })
             )
             self.resultPrizeSubText = makeShapedText(
                 cjkM,
-                '掃描右側 QR Code 加入門市 LINE@，出示畫面立即領獎',
-                math.floor(14.5 * scale),
-                Paint.with({ color = Color.rgba(238, 230, 255, 238) })
+                '加 LINE@ 現場核銷（限量送完為止）',
+                math.floor(14 * scale),
+                Paint.with({ color = Color.rgba(238, 230, 255, 232) })
             )
-        else
-            local tease = if absErr <= 0.30 then '超接近大獎！' else '盲測超刺激！'
+        elseif self.prizeTier == 2 then
             self.resultBadgeText = makeShapedText(
                 cjkB,
-                '挑戰完成 · 門市體驗好禮',
+                string.format('誤差 ±%.1f 秒內 · 超神手感', nearTol),
                 math.floor(15 * scale),
-                Paint.with({ color = Color.rgba(148, 208, 255, 248) })
+                Paint.with({ color = Color.rgba(116, 236, 255, 255) })
             )
             self.resultPrizeTitleText = makeShapedText(
                 cjkXB,
-                '恭喜獲得門市體驗好禮！',
-                math.floor(26 * scale),
+                '筋膜槍',
+                math.floor(30 * scale),
+                Paint.with({ color = Color.rgba(246, 252, 255, 255) })
+            )
+            self.resultDeltaText = makeShapedText(
+                cjkB,
+                string.format('誤差 %s%.2f 秒', signStr, absErr),
+                math.floor(16 * scale),
+                Paint.with({ color = Color.rgba(255, 222, 148, 250) })
+            )
+            self.resultPrizeSubText = makeShapedText(
+                cjkM,
+                '加 LINE@ 現場核銷（限量送完為止）',
+                math.floor(14 * scale),
+                Paint.with({ color = Color.rgba(212, 228, 255, 232) })
+            )
+        else
+            self.resultBadgeText = makeShapedText(
+                cjkB,
+                '挑戰完成 · 參加好禮',
+                math.floor(15 * scale),
+                Paint.with({ color = Color.rgba(166, 198, 255, 245) })
+            )
+            self.resultPrizeTitleText = makeShapedText(
+                cjkXB,
+                '精美體驗好禮',
+                math.floor(29 * scale),
                 Paint.with({ color = Color.rgba(252, 250, 255, 255) })
             )
             self.resultDeltaText = makeShapedText(
                 cjkB,
-                string.format('誤差 %s%.2f 秒 · %s', signStr, absErr, tease),
+                string.format('誤差 %s%.2f 秒', signStr, absErr),
                 math.floor(16 * scale),
-                Paint.with({ color = Color.rgba(255, 218, 152, 248) })
+                Paint.with({ color = Color.rgba(255, 218, 152, 245) })
             )
             self.resultPrizeSubText = makeShapedText(
                 cjkM,
-                '掃描右側 QR Code 加入門市 LINE@ 即可現場免費兌換',
-                math.floor(14.5 * scale),
-                Paint.with({ color = Color.rgba(206, 222, 252, 238) })
+                '加 LINE@ 即可兌換（送完為止）',
+                math.floor(14 * scale),
+                Paint.with({ color = Color.rgba(206, 222, 252, 232) })
             )
         end
         self.ctaButtonText = makeShapedText(
             cjkXB,
-            '再挑戰一次',
+            '再玩一次',
             math.floor(20 * scale),
             Paint.with({ color = Color.rgba(16, 11, 26, 255) })
         )
@@ -544,10 +557,25 @@ end
 
 local function triggerResult(self: App, stoppedAt: number)
     local target = targetSecondsOf(self)
-    local tol = toleranceOf(self)
-    self.stoppedTime = stoppedAt
-    self.deltaTime = stoppedAt - target
-    self.isGrandPrize = math.abs(self.deltaTime) <= tol
+    local nearTol = nearToleranceOf(self)
+    -- Snap to displayed hundredths so displaying "12.25" ALWAYS awards exact grand prize!
+    local displayedHundredths = math.round(stoppedAt * 100)
+    local targetHundredths = math.round(target * 100)
+    self.stoppedTime = displayedHundredths / 100
+    self.deltaTime = (displayedHundredths - targetHundredths) / 100
+    local absDelta = math.abs(self.deltaTime)
+
+    if displayedHundredths == targetHundredths then
+        self.prizeTier = 1
+        self.isGrandPrize = true
+    elseif absDelta <= nearTol + 0.0001 then
+        self.prizeTier = 2
+        self.isGrandPrize = false
+    else
+        self.prizeTier = 3
+        self.isGrandPrize = false
+    end
+
     self.phase = 'result'
     self.resultAnimTime = 0
     self.burstWave = 1
@@ -558,7 +586,7 @@ local function triggerResult(self: App, stoppedAt: number)
     local cy = self.size.y * (if self.size.y > self.size.x then 0.33 else 0.35)
     local maxDiag = math.sqrt(self.size.x * self.size.x + self.size.y * self.size.y) * 0.65
 
-    if self.isGrandPrize then
+    if self.prizeTier == 1 then
         emitSound(self, 5)
         self.flashAlpha = 0.85
         self.shakeTime = 0.44
@@ -567,13 +595,21 @@ local function triggerResult(self: App, stoppedAt: number)
         spawnRing(self, maxDiag * 0.78, 0.80, 252, 82, 134, 5)
         spawnRing(self, maxDiag * 0.58, 0.62, 128, 110, 255, 4)
         spawnBurst(self, cx, cy, 150, 560, true)
+    elseif self.prizeTier == 2 then
+        emitSound(self, 7)
+        self.flashAlpha = 0.45
+        self.shakeTime = 0.24
+        self.shakeMag = 6.5
+        spawnRing(self, maxDiag * 0.65, 0.82, 92, 232, 255, 5)
+        spawnRing(self, maxDiag * 0.45, 0.62, 255, 220, 138, 3.5)
+        spawnBurst(self, cx, cy, 92, 410, true)
     else
         emitSound(self, 6)
-        self.flashAlpha = 0.25
-        self.shakeTime = 0.14
-        self.shakeMag = 4
-        spawnRing(self, maxDiag * 0.45, 0.68, 112, 184, 255, 3.8)
-        spawnBurst(self, cx, cy, 48, 270, false)
+        self.flashAlpha = 0.22
+        self.shakeTime = 0.12
+        self.shakeMag = 3.5
+        spawnRing(self, maxDiag * 0.42, 0.65, 112, 184, 255, 3.5)
+        spawnBurst(self, cx, cy, 42, 250, false)
     end
 end
 
@@ -1183,9 +1219,10 @@ function draw(self: App, renderer: Renderer)
 
     renderer:restore()
 
-    -- 9. Clean Pure-Chinese Flagship Title Header + Golden Vector Four-Point Sparkles
+    -- 9. Clean Minimal Title Header + Top-Left Store Watermark
     local topTitleY = h * (if isPortrait then 0.088 else 0.092)
     drawCenteredText(renderer, self.headerTitleText, cx, topTitleY)
+    drawLeftAlignedText(renderer, self.storeNoteText, 18 * scale, 22 * scale)
 
     if self.headerTitleText ~= nil then
         local minB, maxB = self.headerTitleText:bounds()
@@ -1267,14 +1304,12 @@ function draw(self: App, renderer: Renderer)
         end
         drawCenteredText(renderer, self.qrCaptionText, qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize - 13 * scale)
 
-        -- Left Side: Prize Info Stack cleanly aligned beside QR Code
+        -- Left Side: Minimal Prize Info Stack cleanly aligned beside QR Code
         local textLeftX = cardX + 28 * scale
         drawLeftAlignedText(renderer, self.resultBadgeText, textLeftX, cardY + 34 * scale)
         drawLeftAlignedText(renderer, self.resultPrizeTitleText, textLeftX, cardY + 78 * scale)
         drawLeftAlignedText(renderer, self.resultDeltaText, textLeftX, cardY + 120 * scale)
         drawLeftAlignedText(renderer, self.resultPrizeSubText, textLeftX, cardY + 154 * scale)
-    else
-        drawCenteredText(renderer, self.subPromptText, cx, btnY - 34 * scale)
     end
 
     -- Luxury Gradient CTA Pill Button
@@ -1326,11 +1361,11 @@ function pointerDown(self: App, event: PointerEvent)
     local px = event.position.x
     local py = event.position.y
 
-    -- Invisible Top-Right Corner Staff Double-Tap Hotzone (100x80) to demo the 0.05s Grand Prize!
+    -- Invisible Top-Right Corner Staff Double-Tap Hotzone (100x80) to demo Exact 12.25 Grand Prize!
     if px >= self.size.x - 100 and py <= 80 then
         if self.elapsedTotal - self.lastCornerTapTime <= 0.6 then
             self.lastCornerTapTime = -10
-            triggerResult(self, targetSecondsOf(self) + 0.01)
+            triggerResult(self, targetSecondsOf(self))
             return
         end
         self.lastCornerTapTime = self.elapsedTotal
@@ -1368,6 +1403,7 @@ return function(context: Context): Layout<App>
         runTime = 0,
         stoppedTime = 0,
         deltaTime = 0,
+        prizeTier = 3,
         isGrandPrize = false,
         resultAnimTime = 0,
         stealthFade = 1,
@@ -1384,7 +1420,7 @@ return function(context: Context): Layout<App>
         clockGlowText = nil,
         clockSizePx = 86,
         headerTitleText = nil,
-        subPromptText = nil,
+        storeNoteText = nil,
         ctaButtonText = nil,
         resultBadgeText = nil,
         resultPrizeTitleText = nil,
