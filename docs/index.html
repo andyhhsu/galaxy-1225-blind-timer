@@ -124,6 +124,55 @@
       border-color: rgba(255, 255, 255, 0.18);
     }
 
+    #counter-pill {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 10;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 222, 146, 0.28);
+      background: rgba(12, 14, 34, 0.58);
+      backdrop-filter: blur(8px);
+      color: rgba(226, 234, 255, 0.9);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #counter-pill.bump {
+      transform: scale(1.06);
+      border-color: rgba(255, 222, 146, 0.78);
+      box-shadow: 0 0 22px rgba(255, 212, 122, 0.35);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffde92;
+      box-shadow: 0 0 10px rgba(255, 222, 146, 0.9);
+      animation: livePulse 2s ease-in-out infinite;
+    }
+
+    #challenge-count {
+      color: #ffde92;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
@@ -139,6 +188,13 @@
 
   <canvas id="rive-canvas"></canvas>
 
+  <div id="counter-pill" aria-live="polite">
+    <span class="live-dot"></span>
+    <span>累計挑戰</span>
+    <span id="challenge-count">--</span>
+    <span>人次</span>
+  </div>
+
   <div class="corner-controls">
     <button id="sound-btn" class="ctrl-btn" type="button" title="開關音效" aria-label="開關音效">🔊</button>
     <button id="fs-btn" class="ctrl-btn" type="button" title="切換全螢幕顯示" aria-label="切換全螢幕">⛶</button>
@@ -152,6 +208,67 @@
       const errorBox = document.getElementById('error-box');
       const fsBtn = document.getElementById('fs-btn');
       const soundBtn = document.getElementById('sound-btn');
+      const counterPill = document.getElementById('counter-pill');
+      const challengeCountEl = document.getElementById('challenge-count');
+
+      // =====================================================================
+      // Global Live Challenge Counter (Shared across all devices via CountAPI)
+      // =====================================================================
+      const COUNTER_KEY = 'andyhhsu_galaxy_1225_breeze_challenges';
+      const COUNTER_BASE = 'https://countapi.mileshilliard.com/api/v1';
+      const LOCAL_CACHE_KEY = 'galaxy_1225_local_count_v1';
+      let currentCount = Number(localStorage.getItem(LOCAL_CACHE_KEY) || 0) || 0;
+
+      function renderCount(val, animate) {
+        if (typeof val === 'number' && Number.isFinite(val) && val >= 0) {
+          currentCount = val;
+          localStorage.setItem(LOCAL_CACHE_KEY, String(val));
+          challengeCountEl.textContent = val.toLocaleString('zh-TW');
+          if (animate) {
+            counterPill.classList.remove('bump');
+            void counterPill.offsetWidth;
+            counterPill.classList.add('bump');
+            setTimeout(() => counterPill.classList.remove('bump'), 520);
+          }
+        }
+      }
+
+      async function fetchLiveCount() {
+        try {
+          const res = await fetch(`${COUNTER_BASE}/get/${COUNTER_KEY}`, { cache: 'no-store' });
+          if (res.status === 404) {
+            renderCount(Math.max(0, currentCount), false);
+            return;
+          }
+          if (!res.ok) return;
+          const data = await res.json();
+          const serverVal = Number(data && data.value);
+          if (Number.isFinite(serverVal)) {
+            renderCount(serverVal, false);
+          }
+        } catch (_) {
+          renderCount(currentCount, false);
+        }
+      }
+
+      async function incrementLiveCount() {
+        // Optimistic immediate UI update so player feels instant feedback
+        renderCount(currentCount + 1, true);
+        try {
+          const res = await fetch(`${COUNTER_BASE}/hit/${COUNTER_KEY}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const serverVal = Number(data && data.value);
+          if (Number.isFinite(serverVal)) {
+            renderCount(serverVal, false);
+          }
+        } catch (_) {
+          // Keep optimistic local count when offline
+        }
+      }
+
+      fetchLiveCount();
+      setInterval(fetchLiveCount, 20000);
 
       // =====================================================================
       // Galaxy x Christmas Procedural Web Audio Sound Engine (Zero-latency)
@@ -390,6 +507,10 @@
       }
 
       function dispatchSoundCue(cue) {
+        // Count every completed attempt (5 = grand prize, 6 = experience gift) globally
+        if (cue === 5 || cue === 6) {
+          incrementLiveCount();
+        }
         if (!soundEnabled) return;
         if (cue === 1) sfxChargeStart();
         else if (cue === 2) sfxChronographTick();
