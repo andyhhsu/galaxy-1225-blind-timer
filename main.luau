@@ -1,8 +1,7 @@
 -- Galaxy 聖誕盲測挑戰 · 門市旗艦互動版
 -- Built with Rive GPU Radial/Linear Gradients, Feathered Additive Bloom, Clipped 3D Glass Plasma Orb,
--- ViewModel Data Binding (rml_vm_input), Variable-Weight Typography (Outfit 800 + NotoSansTC 800),
--- and embedded LINE@ QR Code ImageAsset on the Result Card.
--- Staff Rehearsal Tip: Double-tap the invisible top-right corner to preview the 12.25s Grand Prize Supernova!
+-- ViewModel Data Binding (rml_vm_input), and Variable-Weight Typography (Outfit 800 + NotoSansTC 800).
+-- Staff Rehearsal Tip: Double-tap the top-left store watermark to preview the 12.25s Grand Prize Supernova!
 
 type Particle = {
     x: number,
@@ -48,8 +47,6 @@ type App = {
     cjkExtraBold: Font?,
     cjkBold: Font?,
     cjkMedium: Font?,
-    qrImage: Image?,
-    qrSampler: ImageSampler?,
     size: Vector,
     seed: number,
 
@@ -59,7 +56,7 @@ type App = {
     runTime: number,
     stoppedTime: number,
     deltaTime: number,
-    prizeTier: number, -- 1 = exact 12.25 (20吋摺疊行李箱), 2 = ±0.5s (筋膜槍), 3 = other (精美體驗好禮)
+    prizeTier: number, -- 1 = exact 12.25 (20吋摺疊行李箱), 2 = ±0.05s (筋膜槍), 3 = other (精美體驗好禮)
     isGrandPrize: boolean,
     resultAnimTime: number,
     stealthFade: number,
@@ -84,7 +81,6 @@ type App = {
     resultPrizeTitleText: Text?,
     resultPrizeSubText: Text?,
     resultDeltaText: Text?,
-    qrCaptionText: Text?,
     textDirty: boolean,
     lastLayoutKey: number,
 
@@ -439,12 +435,6 @@ local function rebuildStaticTexts(self: App)
         math.floor(if isPortrait then (11.5 * textScale) else (13 * scale)),
         Paint.with({ color = Color.rgba(210, 220, 245, 175) })
     )
-    self.qrCaptionText = makeShapedText(
-        cjkB,
-        'LINE@ 兌換',
-        math.floor(if isPortrait then (10.5 * textScale) else (12 * scale)),
-        Paint.with({ color = Color.rgba(24, 24, 42, 235) })
-    )
 
     if self.phase == 'idle' then
         self.ctaButtonText = makeShapedText(
@@ -653,9 +643,6 @@ function init(self: App, context: Context): boolean
         self.cjkMedium = rawCjk:withOptions({ wght = 500 })
     end
 
-    self.qrImage = context:image('LineQR')
-    self.qrSampler = ImageSampler('clamp', 'clamp', 'nearest')
-
     self.unitCircle = buildUnitCircle()
     self.starPath = buildGalaxyStar()
     self.fillPaint = Paint.new()
@@ -847,6 +834,20 @@ function advance(self: App, seconds: number): boolean
     return true
 end
 
+local function getButtonRect(self: App): (number, number, number, number)
+    local w = self.size.x
+    local h = self.size.y
+    local isPortrait = h > w
+    local minDim = math.min(w, h)
+    local scale = math.clamp(minDim / 720, 0.52, 1.32)
+    local cx = w / 2
+    local btnH = if isPortrait then math.clamp(h * 0.072, 48, 56) else (62 * scale)
+    local btnW = if isPortrait then math.min(w - 28, 360) else math.min(w - 48 * scale, 400 * scale)
+    local btnY = h - btnH - (if isPortrait then 16 else 30 * scale)
+    local btnX = cx - btnW / 2
+    return btnX, btnY, btnW, btnH
+end
+
 function draw(self: App, renderer: Renderer)
     local w = self.size.x
     local h = self.size.y
@@ -861,12 +862,10 @@ function draw(self: App, renderer: Renderer)
 
     -- Dedicated zero-overlap vertical bands for mobile portrait vs desktop landscape!
     local topTitleY = if isPortrait then math.max(58, h * 0.095) else (h * 0.092)
-    local btnH = if isPortrait then math.clamp(h * 0.072, 48, 56) else (62 * scale)
-    local btnW = if isPortrait then math.min(w - 28, 360) else math.min(w - 48 * scale, 400 * scale)
-    local btnY = h - btnH - (if isPortrait then 16 else 30 * scale)
+    local btnX, btnY, btnW, btnH = getButtonRect(self)
     -- On mobile portrait, stats strip ONLY appears in 'result' phase with generous breathing room!
     local statsReserveH = if isPortrait and self.phase == 'result' then 92 else 0
-    local cardH = if isPortrait then math.clamp(h * 0.185, 118, 144) else (188 * scale)
+    local cardH = if isPortrait then math.clamp(h * 0.175, 114, 138) else (172 * scale)
     local cardY = btnY - statsReserveH - cardH - (if isPortrait then 14 else 20 * scale)
 
     local orbTopBound = topTitleY + (if isPortrait then 34 else 48 * scale)
@@ -1264,11 +1263,9 @@ function draw(self: App, renderer: Renderer)
         end
     end
 
-    -- 10. Side-by-Side Result Card (strictly above stats strip & CTA button!) + Primary CTA Button
-    local btnX = cx - btnW / 2
-
+    -- 10. Clean Centered Result Card (strictly above stats strip & CTA button!) + Primary CTA Button
     if self.phase == 'result' then
-        local cardW = if isPortrait then math.min(w - 28, 440) else math.min(w - 36 * scale, 750 * scale)
+        local cardW = if isPortrait then math.min(w - 28, 420) else math.min(w - 48 * scale, 560 * scale)
         local cardX = cx - cardW / 2
         local cardPath = makeRoundedRect(cardX, cardY, cardW, cardH, if isPortrait then 18 else (24 * scale))
 
@@ -1297,39 +1294,11 @@ function draw(self: App, renderer: Renderer)
         renderer:drawPath(cardPath, self.strokePaint)
         self.strokePaint.gradient = nil
 
-        -- Right Side: High-Contrast Pure-White Rounded LINE@ QR Code Box
-        local qrPadOuter = if isPortrait then 12 else (18 * scale)
-        local qrBoxSize = cardH - qrPadOuter * 2
-        local qrBoxX = cardX + cardW - qrBoxSize - qrPadOuter
-        local qrBoxY = cardY + qrPadOuter
-        local qrBoxPath = makeRoundedRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, if isPortrait then 12 else (16 * scale))
-        self.fillPaint.color = Color.rgb(255, 255, 255)
-        renderer:drawPath(qrBoxPath, self.fillPaint)
-
-        local qrImg = self.qrImage
-        local qrSamp = self.qrSampler
-        if qrImg ~= nil and qrSamp ~= nil and qrImg.width > 0 then
-            local qrPad = if isPortrait then 6 else (10 * scale)
-            local captionSpace = if isPortrait then 15 else (18 * scale)
-            local targetDrawSize = math.max(32, qrBoxSize - qrPad * 2 - captionSpace)
-            local imgScale = targetDrawSize / math.max(qrImg.width, qrImg.height)
-            local drawW = qrImg.width * imgScale
-            local drawH = qrImg.height * imgScale
-            local qx = qrBoxX + (qrBoxSize - drawW) / 2
-            local qy = qrBoxY + qrPad * 0.75 + (targetDrawSize - drawH) / 2
-            renderer:save()
-            renderer:transform(Mat2D.values(imgScale, 0, 0, imgScale, qx, qy))
-            renderer:drawImage(qrImg, qrSamp, 'srcOver', 1)
-            renderer:restore()
-        end
-        drawCenteredText(renderer, self.qrCaptionText, qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize - (if isPortrait then 10 else 13 * scale))
-
-        -- Left Side: Minimal Prize Info Stack cleanly aligned beside QR Code
-        local textLeftX = cardX + (if isPortrait then 16 else 28 * scale)
-        drawLeftAlignedText(renderer, self.resultBadgeText, textLeftX, cardY + cardH * 0.20)
-        drawLeftAlignedText(renderer, self.resultPrizeTitleText, textLeftX, cardY + cardH * 0.45)
-        drawLeftAlignedText(renderer, self.resultDeltaText, textLeftX, cardY + cardH * 0.68)
-        drawLeftAlignedText(renderer, self.resultPrizeSubText, textLeftX, cardY + cardH * 0.86)
+        -- Centered Minimal Prize Info Stack
+        drawCenteredText(renderer, self.resultBadgeText, cx, cardY + cardH * 0.19)
+        drawCenteredText(renderer, self.resultPrizeTitleText, cx, cardY + cardH * 0.45)
+        drawCenteredText(renderer, self.resultDeltaText, cx, cardY + cardH * 0.69)
+        drawCenteredText(renderer, self.resultPrizeSubText, cx, cardY + cardH * 0.87)
     end
 
     -- Luxury Gradient CTA Pill Button
@@ -1392,6 +1361,13 @@ function pointerDown(self: App, event: PointerEvent)
         return
     end
 
+    -- Strictly require tapping the bottom CTA button to start, stop, or replay (prevents accidental screen taps!)
+    local btnX, btnY, btnW, btnH = getButtonRect(self)
+    local hitPad = 4
+    if px < btnX - hitPad or px > btnX + btnW + hitPad or py < btnY - hitPad or py > btnY + btnH + hitPad then
+        return
+    end
+
     if self.phase == 'idle' then
         startChallenge(self)
     elseif self.phase == 'stealth' then
@@ -1414,8 +1390,6 @@ return function(context: Context): Layout<App>
         cjkExtraBold = nil,
         cjkBold = nil,
         cjkMedium = nil,
-        qrImage = nil,
-        qrSampler = nil,
         size = Vector.xy(1080, 720),
         seed = 20261225,
         phase = 'idle',
@@ -1446,7 +1420,6 @@ return function(context: Context): Layout<App>
         resultPrizeTitleText = nil,
         resultPrizeSubText = nil,
         resultDeltaText = nil,
-        qrCaptionText = nil,
         textDirty = true,
         lastLayoutKey = 0,
         unitCircle = Path.new(),

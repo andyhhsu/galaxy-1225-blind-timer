@@ -1,7 +1,7 @@
 <Rive version="1" kind="fragment">
     <!-- Galaxy 聖誕盲測挑戰 (12.25 秒極限反應盲測)
          ViewModel `CampaignConfig` binds targetSeconds (12.25), hideAtSeconds (3.0),
-         and tolerance (0.05) into Luau, paired with scripted_text and embedded LINE@ QR ImageAsset. -->
+         and tolerance (0.05) into Luau, paired with scripted_text. -->
     <Artboard defaultStateMachineId="0:7" viewModelId="0:40" clip="true" width="1080" height="720" styleId="0:5" name="Main" id="0:2">
         <Fill name="Background">
             <SolidColor colorValue="FF04050D" name="Color"/>
@@ -47,5 +47,4 @@
     <ScriptAsset file="main.luau" name="main" id="0:80"/>
     <FontAsset file="Outfit-VF.ttf" name="Outfit" id="0:90"/>
     <FontAsset file="NotoSansTC-Subset.ttf" name="NotoSansTC" id="0:91"/>
-    <ImageAsset file="line_qr.png" name="LineQR" id="0:92"/>
 </Rive>
