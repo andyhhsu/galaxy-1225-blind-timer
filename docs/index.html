@@ -90,25 +90,25 @@
       line-height: 1.5;
     }
 
-    /* Bottom-Right Controls */
+    /* Top-Right Controls (Completely clear of bottom CTA button!) */
     .corner-controls {
       position: fixed;
-      right: 16px;
-      bottom: 16px;
+      right: 12px;
+      top: 10px;
       z-index: 15;
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
 
     .ctrl-btn {
-      width: 42px;
-      height: 42px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 1px solid rgba(255, 222, 146, 0.28);
-      background: rgba(12, 14, 34, 0.58);
+      background: rgba(12, 14, 34, 0.56);
       backdrop-filter: blur(8px);
-      color: rgba(255, 232, 178, 0.9);
-      font-size: 17px;
+      color: rgba(255, 232, 178, 0.92);
+      font-size: 15px;
       cursor: pointer;
       display: grid;
       place-items: center;
@@ -121,30 +121,32 @@
     }
 
     .ctrl-btn.muted {
-      opacity: 0.55;
+      opacity: 0.5;
       border-color: rgba(255, 255, 255, 0.18);
     }
 
-    /* Bottom-Left Live 3-Zone Distribution Stats Widget */
+    /* Live 3-Zone Distribution Stats Widget
+       Desktop: sleek bottom-left glass card
+       Mobile portrait: compact full-width 3-column horizontal bar cleanly ABOVE the CTA button (ZERO overlap!) */
     #stats-widget {
       position: fixed;
       left: 16px;
       bottom: 16px;
       z-index: 15;
-      width: 244px;
+      width: 240px;
       border-radius: 16px;
       border: 1px solid rgba(255, 222, 146, 0.26);
-      background: rgba(10, 12, 30, 0.68);
+      background: rgba(10, 12, 30, 0.72);
       backdrop-filter: blur(12px);
       color: #eef3ff;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
       overflow: hidden;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, width 0.2s ease;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     #stats-widget.bump {
-      border-color: rgba(255, 222, 146, 0.78);
-      box-shadow: 0 0 24px rgba(255, 212, 122, 0.32);
+      border-color: rgba(255, 222, 146, 0.82);
+      box-shadow: 0 0 22px rgba(255, 212, 122, 0.35);
     }
 
     #stats-toggle {
@@ -153,20 +155,20 @@
       background: transparent;
       color: inherit;
       font-family: inherit;
-      padding: 10px 14px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
     }
 
     .stats-head-left {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
 
     .live-dot {
@@ -181,7 +183,7 @@
 
     #total-count {
       color: #ffde92;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
@@ -205,18 +207,17 @@
     }
 
     #stats-body {
-      padding: 0 14px 12px;
+      padding: 7px 12px 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 9px;
     }
 
     .zone-row {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       padding: 4px 6px;
       border-radius: 8px;
       border: 1px solid transparent;
@@ -224,34 +225,36 @@
     }
 
     .zone-row.you {
-      background: rgba(255, 222, 146, 0.12);
-      border-color: rgba(255, 222, 146, 0.45);
+      background: rgba(255, 222, 146, 0.14);
+      border-color: rgba(255, 222, 146, 0.5);
     }
 
     .zone-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
-      gap: 6px;
+      font-size: 11px;
+      gap: 4px;
     }
 
     .zone-label {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       font-weight: 700;
       color: rgba(235, 240, 255, 0.92);
+      white-space: nowrap;
     }
 
     .you-tag {
       display: none;
-      font-size: 10px;
-      padding: 1px 5px;
+      font-size: 9.5px;
+      padding: 0 5px;
       border-radius: 999px;
       background: #ffde92;
       color: #161024;
       font-weight: 800;
+      line-height: 15px;
     }
 
     .zone-row.you .you-tag {
@@ -260,14 +263,15 @@
 
     .zone-nums {
       font-variant-numeric: tabular-nums;
-      color: rgba(206, 218, 248, 0.85);
-      font-size: 11px;
+      color: rgba(206, 218, 248, 0.88);
+      font-size: 10.5px;
+      white-space: nowrap;
     }
 
     .zone-track {
-      height: 5px;
+      height: 4.5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       overflow: hidden;
     }
 
@@ -290,15 +294,51 @@
       background: linear-gradient(90deg, #a78bfa, #6c5ce7);
     }
 
-    @media (max-width: 640px) {
-      #stats-widget {
-        left: 12px;
-        bottom: 12px;
-        width: 214px;
+    /* Mobile Portrait Dedicated Zero-Overlap Horizontal Strip */
+    @media (max-width: 767px) and (orientation: portrait) {
+      #fs-btn {
+        display: none;
       }
-      .corner-controls {
-        right: 12px;
-        bottom: 12px;
+      #stats-widget {
+        left: 14px;
+        right: 14px;
+        bottom: calc(clamp(48px, 7.2dvh, 56px) + 24px);
+        width: auto;
+        border-radius: 14px;
+        pointer-events: none;
+      }
+      #stats-widget.collapsed {
+        width: auto;
+      }
+      #stats-toggle {
+        padding: 5px 12px 4px;
+        font-size: 11px;
+        pointer-events: none;
+      }
+      .toggle-chevron {
+        display: none;
+      }
+      #stats-body {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 4px 8px 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .zone-row {
+        padding: 3px 5px;
+        gap: 3px;
+      }
+      .zone-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+      }
+      .zone-label {
+        font-size: 10.5px;
+      }
+      .zone-nums {
+        font-size: 10px;
       }
     }
 
@@ -381,11 +421,7 @@
         other: { row: document.getElementById('row-other'), num: document.getElementById('num-other'), bar: document.getElementById('bar-other') },
       };
 
-      // Collapse stats by default on narrow phones so the start button stays spacious; auto-expands on finish!
-      if (window.innerWidth <= 640) {
-        statsWidget.classList.add('collapsed');
-      }
-
+      // Keep expanded on both desktop and mobile (mobile uses dedicated non-overlapping 3-column horizontal strip!)
       statsToggle.addEventListener('click', (e) => {
         e.stopPropagation();
         statsWidget.classList.toggle('collapsed');

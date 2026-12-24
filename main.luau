@@ -419,8 +419,10 @@ local function rebuildStaticTexts(self: App)
     end
 
     local minDim = math.min(self.size.x, self.size.y)
-    local scale = math.clamp(minDim / 720, 0.58, 1.32)
-    self.clockSizePx = math.floor(86 * scale)
+    local isPortrait = self.size.y > self.size.x
+    local scale = math.clamp(minDim / 720, 0.52, 1.32)
+    local textScale = if isPortrait then math.clamp(self.size.x / 430, 0.78, 1.15) else scale
+    self.clockSizePx = math.floor(if isPortrait then (66 * textScale) else (86 * scale))
 
     local target = targetSecondsOf(self)
     local nearTol = nearToleranceOf(self)
@@ -428,19 +430,19 @@ local function rebuildStaticTexts(self: App)
     self.headerTitleText = makeShapedText(
         cjkXB,
         'Galaxy 聖誕盲測挑戰',
-        math.floor(38 * scale),
+        math.floor(if isPortrait then (26 * textScale) else (38 * scale)),
         Paint.with({ color = Color.rgba(252, 250, 255, 255) })
     )
     self.storeNoteText = makeShapedText(
         cjkM,
         '三星旗艦體驗館－微風南山',
-        math.floor(13 * scale),
-        Paint.with({ color = Color.rgba(210, 220, 245, 165) })
+        math.floor(if isPortrait then (11.5 * textScale) else (13 * scale)),
+        Paint.with({ color = Color.rgba(210, 220, 245, 175) })
     )
     self.qrCaptionText = makeShapedText(
         cjkB,
         'LINE@ 兌換',
-        math.floor(12 * scale),
+        math.floor(if isPortrait then (10.5 * textScale) else (12 * scale)),
         Paint.with({ color = Color.rgba(24, 24, 42, 235) })
     )
 
@@ -448,106 +450,111 @@ local function rebuildStaticTexts(self: App)
         self.ctaButtonText = makeShapedText(
             cjkXB,
             '點擊開始',
-            math.floor(21 * scale),
+            math.floor(if isPortrait then (19 * textScale) else (21 * scale)),
             Paint.with({ color = Color.rgba(16, 11, 26, 255) })
         )
     elseif self.phase == 'charging' then
         self.ctaButtonText = makeShapedText(
             cjkB,
             '充能中…',
-            math.floor(19.5 * scale),
+            math.floor(if isPortrait then (18 * textScale) else (19.5 * scale)),
             Paint.with({ color = Color.rgba(232, 240, 255, 220) })
         )
     elseif self.phase == 'stealth' then
         self.ctaButtonText = makeShapedText(
             cjkXB,
             string.format('鎖定 %.2f 秒', target),
-            math.floor(22 * scale),
+            math.floor(if isPortrait then (20 * textScale) else (22 * scale)),
             Paint.with({ color = Color.rgba(255, 250, 246, 255) })
         )
     elseif self.phase == 'result' then
         local signStr = if self.deltaTime >= 0 then '+' else '-'
         local absErr = math.abs(self.deltaTime)
+        local badgeSz = math.floor(if isPortrait then (12.5 * textScale) else (15 * scale))
+        local prizeSz = math.floor(if isPortrait then (22 * textScale) else (30 * scale))
+        local deltaSz = math.floor(if isPortrait then (13.5 * textScale) else (16 * scale))
+        local subSz   = math.floor(if isPortrait then (11.5 * textScale) else (14 * scale))
+
         if self.prizeTier == 1 then
             self.resultBadgeText = makeShapedText(
                 cjkB,
                 '12.25 奇蹟命中 · 限量大獎',
-                math.floor(15 * scale),
+                badgeSz,
                 Paint.with({ color = Color.rgba(255, 224, 134, 255) })
             )
             self.resultPrizeTitleText = makeShapedText(
                 cjkXB,
                 '20吋摺疊行李箱',
-                math.floor(30 * scale),
+                prizeSz,
                 Paint.with({ color = Color.rgba(255, 246, 214, 255) })
             )
             self.resultDeltaText = makeShapedText(
                 cjkB,
                 '完美零誤差 0.00 秒！',
-                math.floor(16 * scale),
+                deltaSz,
                 Paint.with({ color = Color.rgba(116, 250, 214, 255) })
             )
             self.resultPrizeSubText = makeShapedText(
                 cjkM,
-                '加 LINE@ 現場核銷（限量送完為止）',
-                math.floor(14 * scale),
+                '加 LINE@ 現場核銷（送完為止）',
+                subSz,
                 Paint.with({ color = Color.rgba(238, 230, 255, 232) })
             )
         elseif self.prizeTier == 2 then
             self.resultBadgeText = makeShapedText(
                 cjkB,
                 string.format('誤差 ±%.1f 秒內 · 超神手感', nearTol),
-                math.floor(15 * scale),
+                badgeSz,
                 Paint.with({ color = Color.rgba(116, 236, 255, 255) })
             )
             self.resultPrizeTitleText = makeShapedText(
                 cjkXB,
-                '筋膜槍',
-                math.floor(30 * scale),
+                '質感筋膜槍',
+                prizeSz,
                 Paint.with({ color = Color.rgba(246, 252, 255, 255) })
             )
             self.resultDeltaText = makeShapedText(
                 cjkB,
                 string.format('誤差 %s%.2f 秒', signStr, absErr),
-                math.floor(16 * scale),
+                deltaSz,
                 Paint.with({ color = Color.rgba(255, 222, 148, 250) })
             )
             self.resultPrizeSubText = makeShapedText(
                 cjkM,
-                '加 LINE@ 現場核銷（限量送完為止）',
-                math.floor(14 * scale),
+                '加 LINE@ 現場核銷（送完為止）',
+                subSz,
                 Paint.with({ color = Color.rgba(212, 228, 255, 232) })
             )
         else
             self.resultBadgeText = makeShapedText(
                 cjkB,
                 '挑戰完成 · 參加好禮',
-                math.floor(15 * scale),
+                badgeSz,
                 Paint.with({ color = Color.rgba(166, 198, 255, 245) })
             )
             self.resultPrizeTitleText = makeShapedText(
                 cjkXB,
                 '精美體驗好禮',
-                math.floor(29 * scale),
+                prizeSz,
                 Paint.with({ color = Color.rgba(252, 250, 255, 255) })
             )
             self.resultDeltaText = makeShapedText(
                 cjkB,
                 string.format('誤差 %s%.2f 秒', signStr, absErr),
-                math.floor(16 * scale),
+                deltaSz,
                 Paint.with({ color = Color.rgba(255, 218, 152, 245) })
             )
             self.resultPrizeSubText = makeShapedText(
                 cjkM,
                 '加 LINE@ 即可兌換（送完為止）',
-                math.floor(14 * scale),
+                subSz,
                 Paint.with({ color = Color.rgba(206, 222, 252, 232) })
             )
         end
         self.ctaButtonText = makeShapedText(
             cjkXB,
             '再玩一次',
-            math.floor(20 * scale),
+            math.floor(if isPortrait then (19 * textScale) else (20 * scale)),
             Paint.with({ color = Color.rgba(16, 11, 26, 255) })
         )
     end
@@ -849,10 +856,28 @@ function draw(self: App, renderer: Renderer)
 
     local isPortrait = h > w
     local minDim = math.min(w, h)
-    local scale = math.clamp(minDim / 720, 0.58, 1.32)
+    local scale = math.clamp(minDim / 720, 0.52, 1.32)
     local cx = w / 2
-    local orbY = h * (if self.phase == 'result' then (if isPortrait then 0.31 else 0.34) else (if isPortrait then 0.44 else 0.48))
-    local orbBaseR = minDim * (if self.phase == 'result' then (if isPortrait then 0.21 else 0.175) else (if isPortrait then 0.245 else 0.215))
+
+    -- Dedicated zero-overlap vertical bands for mobile portrait vs desktop landscape!
+    local topTitleY = if isPortrait then math.max(58, h * 0.095) else (h * 0.092)
+    local btnH = if isPortrait then math.clamp(h * 0.072, 48, 56) else (62 * scale)
+    local btnW = if isPortrait then math.min(w - 28, 360) else math.min(w - 48 * scale, 400 * scale)
+    local btnY = h - btnH - (if isPortrait then 16 else 30 * scale)
+    -- On mobile portrait, reserve 74px right above CTA button for the full-width 3-zone stats strip!
+    local statsReserveH = if isPortrait then 78 else 0
+    local cardH = if isPortrait then math.clamp(h * 0.195, 126, 152) else (188 * scale)
+    local cardY = btnY - statsReserveH - cardH - (if isPortrait then 10 else 20 * scale)
+
+    local orbTopBound = topTitleY + (if isPortrait then 34 else 48 * scale)
+    local orbBottomBound = if self.phase == 'result'
+        then (cardY - (if isPortrait then 14 else 18 * scale))
+        else (btnY - statsReserveH - (if isPortrait then 20 else 36 * scale))
+    local availOrbH = math.max(110, orbBottomBound - orbTopBound)
+    local orbY = (orbTopBound + orbBottomBound) / 2
+    local maxOrbRByH = availOrbH * 0.34
+    local maxOrbRByW = w * (if isPortrait then 0.27 else 0.215)
+    local orbBaseR = math.min(maxOrbRByH, maxOrbRByW)
 
     renderer:save()
     if self.shakeTime > 0 then
@@ -1219,19 +1244,18 @@ function draw(self: App, renderer: Renderer)
 
     renderer:restore()
 
-    -- 9. Clean Minimal Title Header + Top-Left Store Watermark
-    local topTitleY = h * (if isPortrait then 0.088 else 0.092)
+    -- 9. Clean Minimal Title Header + Top-Left Store Watermark (non-overlapping with top-right sound button)
     drawCenteredText(renderer, self.headerTitleText, cx, topTitleY)
-    drawLeftAlignedText(renderer, self.storeNoteText, 18 * scale, 22 * scale)
+    drawLeftAlignedText(renderer, self.storeNoteText, 16, if isPortrait then 22 else (22 * scale))
 
     if self.headerTitleText ~= nil then
         local minB, maxB = self.headerTitleText:bounds()
         local titleHalfW = (maxB.x - minB.x) / 2
-        local sSpark = 11 * scale
+        local sSpark = if isPortrait then 8 else (11 * scale)
         local sparkPaint = Paint.with({ color = Color.rgba(255, 224, 142, 245), blendMode = 'additive' })
         local sparkBloom = Paint.with({ color = Color.rgba(255, 206, 108, 155), feather = 6 * scale, blendMode = 'additive' })
         for _, side in { -1, 1 } do
-            local sx = cx + side * (titleHalfW + 24 * scale)
+            local sx = cx + side * (titleHalfW + (if isPortrait then 16 else 24 * scale))
             renderer:save()
             renderer:transform(Mat2D.values(sSpark, 0, 0, sSpark, sx, topTitleY))
             renderer:drawPath(self.starPath, sparkBloom)
@@ -1240,23 +1264,18 @@ function draw(self: App, renderer: Renderer)
         end
     end
 
-    -- 10. Bottom Prompt / Side-by-Side Result Card with Real LINE@ QR Code + Primary CTA Button
-    local btnW = math.min(w - 48 * scale, 400 * scale)
-    local btnH = 62 * scale
+    -- 10. Side-by-Side Result Card (strictly above stats strip & CTA button!) + Primary CTA Button
     local btnX = cx - btnW / 2
-    local btnY = h - btnH - (if isPortrait then 40 * scale else 30 * scale)
 
     if self.phase == 'result' then
-        local cardW = math.min(w - 36 * scale, 750 * scale)
-        local cardH = (if isPortrait then 196 else 188) * scale
+        local cardW = if isPortrait then math.min(w - 28, 440) else math.min(w - 36 * scale, 750 * scale)
         local cardX = cx - cardW / 2
-        local cardY = btnY - cardH - 20 * scale
-        local cardPath = makeRoundedRect(cardX, cardY, cardW, cardH, 24 * scale)
+        local cardPath = makeRoundedRect(cardX, cardY, cardW, cardH, if isPortrait then 18 else (24 * scale))
 
         -- Ambient bloom behind card
         local cardGlow = Paint.with({
             color = if self.isGrandPrize then Color.rgba(255, 198, 96, 56) else Color.rgba(86, 152, 255, 42),
-            feather = 22 * scale,
+            feather = 18 * scale,
             blendMode = 'additive',
         })
         renderer:drawPath(cardPath, cardGlow)
@@ -1279,19 +1298,20 @@ function draw(self: App, renderer: Renderer)
         self.strokePaint.gradient = nil
 
         -- Right Side: High-Contrast Pure-White Rounded LINE@ QR Code Box
-        local qrBoxSize = (cardH - 28 * scale)
-        local qrBoxX = cardX + cardW - qrBoxSize - 18 * scale
-        local qrBoxY = cardY + (cardH - qrBoxSize) / 2
-        local qrBoxPath = makeRoundedRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 16 * scale)
+        local qrPadOuter = if isPortrait then 12 else (18 * scale)
+        local qrBoxSize = cardH - qrPadOuter * 2
+        local qrBoxX = cardX + cardW - qrBoxSize - qrPadOuter
+        local qrBoxY = cardY + qrPadOuter
+        local qrBoxPath = makeRoundedRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, if isPortrait then 12 else (16 * scale))
         self.fillPaint.color = Color.rgb(255, 255, 255)
         renderer:drawPath(qrBoxPath, self.fillPaint)
 
         local qrImg = self.qrImage
         local qrSamp = self.qrSampler
         if qrImg ~= nil and qrSamp ~= nil and qrImg.width > 0 then
-            local qrPad = 10 * scale
-            local captionSpace = 18 * scale
-            local targetDrawSize = qrBoxSize - qrPad * 2 - captionSpace
+            local qrPad = if isPortrait then 6 else (10 * scale)
+            local captionSpace = if isPortrait then 15 else (18 * scale)
+            local targetDrawSize = math.max(32, qrBoxSize - qrPad * 2 - captionSpace)
             local imgScale = targetDrawSize / math.max(qrImg.width, qrImg.height)
             local drawW = qrImg.width * imgScale
             local drawH = qrImg.height * imgScale
@@ -1302,14 +1322,14 @@ function draw(self: App, renderer: Renderer)
             renderer:drawImage(qrImg, qrSamp, 'srcOver', 1)
             renderer:restore()
         end
-        drawCenteredText(renderer, self.qrCaptionText, qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize - 13 * scale)
+        drawCenteredText(renderer, self.qrCaptionText, qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize - (if isPortrait then 10 else 13 * scale))
 
         -- Left Side: Minimal Prize Info Stack cleanly aligned beside QR Code
-        local textLeftX = cardX + 28 * scale
-        drawLeftAlignedText(renderer, self.resultBadgeText, textLeftX, cardY + 34 * scale)
-        drawLeftAlignedText(renderer, self.resultPrizeTitleText, textLeftX, cardY + 78 * scale)
-        drawLeftAlignedText(renderer, self.resultDeltaText, textLeftX, cardY + 120 * scale)
-        drawLeftAlignedText(renderer, self.resultPrizeSubText, textLeftX, cardY + 154 * scale)
+        local textLeftX = cardX + (if isPortrait then 16 else 28 * scale)
+        drawLeftAlignedText(renderer, self.resultBadgeText, textLeftX, cardY + cardH * 0.20)
+        drawLeftAlignedText(renderer, self.resultPrizeTitleText, textLeftX, cardY + cardH * 0.45)
+        drawLeftAlignedText(renderer, self.resultDeltaText, textLeftX, cardY + cardH * 0.68)
+        drawLeftAlignedText(renderer, self.resultPrizeSubText, textLeftX, cardY + cardH * 0.86)
     end
 
     -- Luxury Gradient CTA Pill Button
@@ -1361,8 +1381,8 @@ function pointerDown(self: App, event: PointerEvent)
     local px = event.position.x
     local py = event.position.y
 
-    -- Invisible Top-Right Corner Staff Double-Tap Hotzone (100x80) to demo Exact 12.25 Grand Prize!
-    if px >= self.size.x - 100 and py <= 80 then
+    -- Invisible Top-Left Staff Double-Tap Hotzone (on store watermark area, away from top-right sound button!)
+    if px <= 160 and py <= 52 then
         if self.elapsedTotal - self.lastCornerTapTime <= 0.6 then
             self.lastCornerTapTime = -10
             triggerResult(self, targetSecondsOf(self))
