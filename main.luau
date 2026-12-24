@@ -861,14 +861,14 @@ function draw(self: App, renderer: Renderer)
     local cx = w / 2
 
     -- Dedicated zero-overlap vertical bands for mobile portrait vs desktop landscape!
-    local topTitleY = if isPortrait then math.max(58, h * 0.095) else (h * 0.092)
+    local topTitleY = if isPortrait then math.max(68, h * 0.108) else (h * 0.092)
     local btnX, btnY, btnW, btnH = getButtonRect(self)
     -- On mobile portrait, stats strip ONLY appears in 'result' phase with generous breathing room!
     local statsReserveH = if isPortrait and self.phase == 'result' then 92 else 0
     local cardH = if isPortrait then math.clamp(h * 0.175, 114, 138) else (172 * scale)
     local cardY = btnY - statsReserveH - cardH - (if isPortrait then 14 else 20 * scale)
 
-    local orbTopBound = topTitleY + (if isPortrait then 34 else 48 * scale)
+    local orbTopBound = topTitleY + (if isPortrait then 26 else 48 * scale)
     local orbBottomBound = if self.phase == 'result'
         then (cardY - (if isPortrait then 14 else 18 * scale))
         else (btnY - statsReserveH - (if isPortrait then 20 else 36 * scale))
@@ -1245,7 +1245,7 @@ function draw(self: App, renderer: Renderer)
 
     -- 9. Clean Minimal Title Header + Top-Left Store Watermark (non-overlapping with top-right sound button)
     drawCenteredText(renderer, self.headerTitleText, cx, topTitleY)
-    drawLeftAlignedText(renderer, self.storeNoteText, 16, if isPortrait then 22 else (22 * scale))
+    drawLeftAlignedText(renderer, self.storeNoteText, 14, if isPortrait then 23 else (22 * scale))
 
     if self.headerTitleText ~= nil then
         local minB, maxB = self.headerTitleText:bounds()

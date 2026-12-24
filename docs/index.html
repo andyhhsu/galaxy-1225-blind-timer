@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#04050D" />
   <title>Galaxy 聖誕盲測挑戰 · 三星旗艦體驗館－微風南山</title>
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
-  <link rel="preload" href="./galaxy_1225_blind_timer.riv?v=3" as="fetch" crossorigin />
+  <link rel="preload" href="./galaxy_1225_blind_timer.riv?v=4" as="fetch" crossorigin />
   <style>
     * {
       box-sizing: border-box;
@@ -572,6 +572,22 @@
 
     /* Mobile Portrait Dedicated Zero-Overlap Horizontal Strip (Reveals ONLY on Result!) */
     @media (max-width: 767px) and (orientation: portrait) {
+      .corner-controls {
+        top: 8px;
+        right: 10px;
+        gap: 6px;
+      }
+      .ctrl-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 13px;
+      }
+      #rules-btn {
+        width: auto;
+        height: 30px;
+        padding: 0 10px;
+        font-size: 11.5px;
+      }
       #fs-btn {
         display: none;
       }
@@ -1197,7 +1213,7 @@
       }
 
       r = new rive.Rive({
-        src: './galaxy_1225_blind_timer.riv?v=3',
+        src: './galaxy_1225_blind_timer.riv?v=4',
         canvas: canvas,
         artboard: 'Main',
         stateMachines: 'State Machine 1',
