@@ -127,6 +127,90 @@
       border-color: rgba(255, 255, 255, 0.18);
     }
 
+    /* Floating Volume Popover (for smart-screen / tablet / phone loudness tuning) */
+    #volume-popover {
+      position: fixed;
+      top: 52px;
+      right: 12px;
+      z-index: 35;
+      width: 244px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 222, 146, 0.36);
+      background: rgba(12, 15, 36, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.54);
+      color: #eef3ff;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.2s ease, visibility 0.18s ease;
+    }
+
+    #volume-popover.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .vol-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffefc4;
+    }
+
+    #vol-pct {
+      font-variant-numeric: tabular-nums;
+      color: #ffde92;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    #vol-slider {
+      width: 100%;
+      height: 6px;
+      margin: 2px 0 11px;
+      accent-color: #ffcf70;
+      cursor: pointer;
+    }
+
+    .vol-presets {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .vol-preset {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(235, 240, 255, 0.88);
+      border-radius: 8px;
+      padding: 5px 0;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .vol-preset:hover {
+      background: rgba(255, 222, 146, 0.16);
+      border-color: rgba(255, 222, 146, 0.45);
+    }
+
+    .vol-preset.active {
+      background: rgba(255, 212, 118, 0.24);
+      border-color: rgba(255, 222, 146, 0.78);
+      color: #ffefc4;
+    }
+
     #rules-btn {
       width: auto;
       padding: 0 13px;
@@ -588,6 +672,10 @@
         padding: 0 10px;
         font-size: 11.5px;
       }
+      #volume-popover {
+        top: 44px;
+        right: 10px;
+      }
       #fs-btn {
         display: none;
       }
@@ -692,8 +780,24 @@
 
   <div class="corner-controls">
     <button id="rules-btn" class="ctrl-btn" type="button" title="查看詳細活動辦法" aria-label="活動辦法">活動辦法</button>
-    <button id="sound-btn" class="ctrl-btn" type="button" title="開關音效" aria-label="開關音效">🔊</button>
+    <button id="sound-btn" class="ctrl-btn" type="button" title="調整音效音量" aria-label="調整音效音量">🔊</button>
     <button id="fs-btn" class="ctrl-btn" type="button" title="切換全螢幕顯示" aria-label="切換全螢幕">⛶</button>
+  </div>
+
+  <!-- Floating Volume Controller -->
+  <div id="volume-popover" role="dialog" aria-label="音效音量控制">
+    <div class="vol-head">
+      <span>音效音量</span>
+      <span id="vol-pct">100%</span>
+    </div>
+    <input id="vol-slider" type="range" min="0" max="150" step="5" value="100" aria-label="音量滑桿" />
+    <div class="vol-presets">
+      <button class="vol-preset" type="button" data-vol="0">靜音</button>
+      <button class="vol-preset" type="button" data-vol="25">25%</button>
+      <button class="vol-preset" type="button" data-vol="50">50%</button>
+      <button class="vol-preset" type="button" data-vol="100">100%</button>
+      <button class="vol-preset" type="button" data-vol="150">150%</button>
+    </div>
   </div>
 
   <!-- Detailed Event Rules Modal -->
@@ -918,16 +1022,81 @@
       // Galaxy x Christmas Procedural Web Audio Sound Engine
       // =====================================================================
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const VOL_STORAGE_KEY = 'galaxy_1225_master_vol_pct';
+      const volumePopover = document.getElementById('volume-popover');
+      const volSlider = document.getElementById('vol-slider');
+      const volPctEl = document.getElementById('vol-pct');
+      const volPresetBtns = Array.from(document.querySelectorAll('.vol-preset'));
+
       let audioCtx = null;
-      let soundEnabled = true;
+      let masterGain = null;
       let activeChargeNodes = [];
+
+      function loadInitialVolumePct() {
+        try {
+          const urlVol = new URLSearchParams(window.location.search).get('vol');
+          if (urlVol !== null && urlVol !== '') {
+            const parsed = Number(urlVol);
+            if (Number.isFinite(parsed)) return Math.max(0, Math.min(150, Math.round(parsed / 5) * 5));
+          }
+          const saved = localStorage.getItem(VOL_STORAGE_KEY);
+          if (saved !== null) {
+            const parsed = Number(saved);
+            if (Number.isFinite(parsed)) return Math.max(0, Math.min(150, Math.round(parsed / 5) * 5));
+          }
+        } catch (_) {}
+        return 100;
+      }
+
+      let volumePct = loadInitialVolumePct();
+      let soundEnabled = volumePct > 0;
+
+      function getMasterGainValue() {
+        return Math.max(0, Math.min(1.5, volumePct / 100));
+      }
+
+      function syncVolumeUI() {
+        soundEnabled = volumePct > 0;
+        volSlider.value = String(volumePct);
+        volPctEl.textContent = volumePct === 0 ? '靜音' : `${volumePct}%`;
+        soundBtn.textContent = volumePct === 0 ? '🔇' : (volumePct < 50 ? '🔉' : '🔊');
+        soundBtn.classList.toggle('muted', volumePct === 0);
+        volPresetBtns.forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.vol) === volumePct);
+        });
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(getMasterGainValue(), audioCtx.currentTime, 0.02);
+        }
+        if (!soundEnabled) stopChargeSwell();
+        try {
+          localStorage.setItem(VOL_STORAGE_KEY, String(volumePct));
+        } catch (_) {}
+      }
 
       function ensureAudio() {
         if (!AudioCtx) return null;
-        if (!audioCtx) audioCtx = new AudioCtx();
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = getMasterGainValue();
+          const limiter = audioCtx.createDynamicsCompressor();
+          limiter.threshold.value = -4;
+          limiter.knee.value = 10;
+          limiter.ratio.value = 8;
+          limiter.attack.value = 0.003;
+          limiter.release.value = 0.12;
+          masterGain.connect(limiter);
+          limiter.connect(audioCtx.destination);
+        }
         if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         return audioCtx;
       }
+
+      function audioOut(ctx) {
+        return masterGain || ctx.destination;
+      }
+
+      syncVolumeUI();
 
       ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
         window.addEventListener(evt, () => {
@@ -975,7 +1144,7 @@
         osc2.connect(g2);
         g2.connect(filter);
         filter.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(audioOut(ctx));
 
         osc1.start(startTime);
         osc2.start(startTime);
@@ -1004,7 +1173,7 @@
 
         src.connect(filter);
         filter.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(audioOut(ctx));
         src.start(startTime);
         src.stop(startTime + duration + 0.03);
       }
@@ -1034,7 +1203,7 @@
           gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.05);
           osc.connect(filter);
           filter.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(audioOut(ctx));
           osc.start(now);
           osc.stop(now + 3.12);
           activeChargeNodes.push({ osc, gain });
@@ -1064,7 +1233,7 @@
         subGain.gain.linearRampToValueAtTime(0.22, now + 0.02);
         subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
         sub.connect(subGain);
-        subGain.connect(ctx.destination);
+        subGain.connect(audioOut(ctx));
         sub.start(now);
         sub.stop(now + 0.56);
         playBellNote(ctx, 1567.98, now, 0.35, 0.11, 4);
@@ -1084,7 +1253,7 @@
         boomGain.gain.linearRampToValueAtTime(0.32, now + 0.015);
         boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
         boom.connect(boomGain);
-        boomGain.connect(ctx.destination);
+        boomGain.connect(audioOut(ctx));
         boom.start(now);
         boom.stop(now + 0.78);
 
@@ -1153,16 +1322,47 @@
         else if (cue === 6) sfxExperienceGiftChime();
       }
 
+      function playVolumePreview() {
+        if (volumePct <= 0) return;
+        const ctx = ensureAudio();
+        if (ctx) {
+          masterGain.gain.setValueAtTime(getMasterGainValue(), ctx.currentTime);
+          playBellNote(ctx, 1046.5, ctx.currentTime, 0.24, 0.14, 0);
+        }
+      }
+
       soundBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        soundEnabled = !soundEnabled;
-        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
-        soundBtn.classList.toggle('muted', !soundEnabled);
-        if (!soundEnabled) {
-          stopChargeSwell();
-        } else {
-          const ctx = ensureAudio();
-          if (ctx) playBellNote(ctx, 1046.5, ctx.currentTime, 0.25, 0.1, 0);
+        volumePopover.classList.toggle('open');
+      });
+
+      volumePopover.addEventListener('click', (e) => e.stopPropagation());
+      volumePopover.addEventListener('pointerdown', (e) => e.stopPropagation());
+      volumePopover.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+
+      volSlider.addEventListener('input', (e) => {
+        e.stopPropagation();
+        volumePct = Number(volSlider.value);
+        syncVolumeUI();
+      });
+
+      volSlider.addEventListener('change', (e) => {
+        e.stopPropagation();
+        playVolumePreview();
+      });
+
+      volPresetBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          volumePct = Number(btn.dataset.vol);
+          syncVolumeUI();
+          playVolumePreview();
+        });
+      });
+
+      window.addEventListener('pointerdown', (e) => {
+        if (volumePopover.classList.contains('open') && !volumePopover.contains(e.target) && e.target !== soundBtn) {
+          volumePopover.classList.remove('open');
         }
       });
 
