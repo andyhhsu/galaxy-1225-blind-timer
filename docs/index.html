@@ -7,6 +7,14 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#04050D" />
   <title>Galaxy 聖誕盲測挑戰 · 三星旗艦體驗館－微風南山</title>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-3EP0MPF9E3"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-3EP0MPF9E3');
+  </script>
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preload" href="./galaxy_1225_blind_timer.riv?v=4" as="fetch" crossorigin />
   <style>
@@ -890,9 +898,18 @@
       const rulesClose = document.getElementById('rules-close');
       const rulesOk = document.getElementById('rules-ok');
 
+      function trackGA(eventName, params) {
+        try {
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', eventName, params || {});
+          }
+        } catch (_) {}
+      }
+
       function openRules(e) {
         if (e) e.stopPropagation();
         rulesModal.classList.add('open');
+        trackGA('rules_open', { event_category: 'engagement' });
       }
 
       function closeRules(e) {
@@ -1305,12 +1322,16 @@
         if (cue === 1) {
           // Hide stats widget immediately when starting a new round so gameplay stays clean & spacious!
           statsWidget.classList.remove('visible');
+          trackGA('game_start', { event_category: 'gameplay' });
         } else if (cue === 5) {
           recordZoneResult('exact');
+          trackGA('game_complete', { event_category: 'gameplay', prize_tier: 'exact_1225', prize_label: '20吋摺疊行李箱' });
         } else if (cue === 7) {
           recordZoneResult('near');
+          trackGA('game_complete', { event_category: 'gameplay', prize_tier: 'near_005', prize_label: '質感筋膜槍' });
         } else if (cue === 6) {
           recordZoneResult('other');
+          trackGA('game_complete', { event_category: 'gameplay', prize_tier: 'other', prize_label: '精美體驗好禮' });
         }
 
         if (!soundEnabled) return;
